@@ -1,14 +1,18 @@
 import {
+  CURRENCY_RATES,
   FNC_SIMPLIFIED_EXPORT_MAX_KG,
-  buildOrderSummaryText,
   calculateCartSummary,
   convertFromPrices,
   formatMoney,
+  getFreeShippingProgress,
+  recommendCoffeeLot,
+  type BrewChoice,
   type CartLine,
   type CurrencyCode,
-  type MarketRegion
+  type MarketRegion,
+  type TasteProfileChoice
 } from '../lib/commerce';
-import type { GrindOption, WeightGrams } from '../data/products';
+import { COFFEE_CATALOG, type GrindOption, type WeightGrams } from '../data/products';
 
 const STORAGE_KEY = 'origen_tolima_cart_v1';
 const MARKET_KEY = 'origen_tolima_market_v1';
@@ -135,6 +139,38 @@ function renderCart(): void {
     }
   }
 
+  const subtotalCOP = cart.reduce((acc, line) => acc + line.unitPriceCOP * line.qty, 0);
+  const progress = getFreeShippingProgress(subtotalCOP, summary.totalKg, region);
+  const progressText = document.getElementById('cart-progress-text');
+  const progressBar = document.getElementById('cart-progress-bar');
+
+  if (progressText && progressBar) {
+    if (progress.mode === 'free_shipping') {
+      if (progress.unlocked) {
+        progressText.textContent = 'Envío nacional gratis desbloqueado (Colombia)';
+      } else {
+        const missingDisplay = convertFromPrices(
+          progress.remainingCOP,
+          Number((progress.remainingCOP / CURRENCY_RATES.COP_PER_USD).toFixed(2)),
+          summary.currency
+        );
+        progressText.textContent = `Te faltan ${formatMoney(missingDisplay, summary.currency)} para envío gratis en Colombia`;
+      }
+      progressBar.style.width = `${progress.percent}%`;
+      progressBar.className = progress.unlocked
+        ? 'h-full rounded-full bg-emerald-600 transition-all duration-300'
+        : 'h-full rounded-full bg-gradient-to-r from-[var(--color-amber-roast)] to-[var(--color-gold-roast)] transition-all duration-300';
+    } else {
+      progressText.textContent = progress.exceeded
+        ? `Excede cupo FNC (${progress.usedKg} / ${progress.limitKg} kg)`
+        : `Cupo exportación simplificada FNC: ${progress.usedKg} / ${progress.limitKg} kg`;
+      progressBar.style.width = `${progress.percent}%`;
+      progressBar.className = progress.exceeded
+        ? 'h-full rounded-full bg-red-600 transition-all duration-300'
+        : 'h-full rounded-full bg-gradient-to-r from-[var(--color-amber-roast)] to-[var(--color-gold-roast)] transition-all duration-300';
+    }
+  }
+
   if (alertsEl) {
     const warnings: string[] = [];
     if (summary.exceedsFncExportLimit) {
@@ -167,37 +203,6 @@ function toggleDrawer(open: boolean): void {
   overlay.classList.toggle('hidden', !open);
 }
 
-// Market toggle
-document.querySelectorAll<HTMLButtonElement>('[data-market-btn]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const next = btn.dataset.marketBtn as MarketRegion | undefined;
-    if (next === 'CO' || next === 'INTL') {
-      region = next;
-      saveState();
-      document.querySelectorAll<HTMLButtonElement>('[data-market-btn]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    region = btn.dataset.marketBtn === 'INTL' ? 'INTL' : 'CO';
-    if (region === 'CO' && currency === 'USD') currency = 'COP';
-    if (region === 'INTL' && currency === 'COP') currency = 'USD';
-    saveState();
-    updateMarketButtons();
-  });
-});
-
-document.querySelector<HTMLSelectElement>('[data-currency-select]')?.addEventListener('change', (e) => {
-  const val = (e.target as HTMLSelectElement).value as CurrencyCode;
-  if (VALID_CURRENCIES.includes(val)) {
-    currency = val;
-    saveState();
-    updateMarketButtons();
-  }
-});
-
-updateMarketButtons();
-    }
-  });
-});
-
 // Roast filter chips
 document.querySelectorAll<HTMLButtonElement>('[data-roast-filter]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -205,8 +210,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-roast-filter]').forEach((btn
     document.querySelectorAll<HTMLButtonElement>('[data-roast-filter]').forEach((b) => {
       const active = b.dataset.roastFilter === selected;
       b.className = active
-        ? 'shrink-0 px-4 py-2 rounded-full text-xs font-extrabold bg-[var(--color-ink)] text-white'
-        : 'shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)]';
+        ? 'pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-extrabold bg-[var(--color-ink)] text-white cursor-pointer'
+        : 'pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] cursor-pointer';
     });
     document.querySelectorAll<HTMLElement>('[data-product-card]').forEach((card) => {
       const roast = card.dataset.roast || '';
@@ -225,8 +230,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-weight-pill]').forEach((pill
     document.querySelectorAll<HTMLButtonElement>(`[data-weight-pill="${productId}"]`).forEach((p) => {
       const active = p === pill;
       p.className = active
-        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[var(--color-ink)] text-white'
-        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] hover:border-[var(--color-amber-roast)]';
+        ? 'pill-tactile px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[var(--color-ink)] text-white cursor-pointer'
+        : 'pill-tactile px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] hover:border-[var(--color-amber-roast)] cursor-pointer';
     });
 
     const addBtn = document.querySelector<HTMLButtonElement>(`[data-add-product="${productId}"]`);
@@ -255,8 +260,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-grind-pill]').forEach((pill)
     document.querySelectorAll<HTMLButtonElement>(`[data-grind-pill="${productId}"]`).forEach((p) => {
       const active = p === pill;
       p.className = active
-        ? 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-[var(--color-amber-roast)] text-white'
-        : 'px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[#3a2b20] hover:border-[var(--color-amber-roast)]';
+        ? 'pill-tactile px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-[var(--color-amber-roast)] text-white cursor-pointer'
+        : 'pill-tactile px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[#3a2b20] hover:border-[var(--color-amber-roast)] cursor-pointer';
     });
 
     const addBtn = document.querySelector<HTMLButtonElement>(`[data-add-product="${productId}"]`);
@@ -355,6 +360,103 @@ document.getElementById('checkout-btn')?.addEventListener('click', () => {
   window.location.href = '/checkout';
 });
 
+// 2-Step "Encuentra tu Grano" Taste Matcher
+let quizBrew: BrewChoice = 'filtrado';
+let quizTaste: TasteProfileChoice = 'dulce';
+
+function renderQuizMatch(): void {
+  const match = recommendCoffeeLot({ brew: quizBrew, taste: quizTaste });
+  const product = COFFEE_CATALOG.find((p) => p.id === match.productId) ?? COFFEE_CATALOG[0];
+  const variant = product.variants[0];
+
+  const nameEl = document.getElementById('quiz-lot-name');
+  const reasonEl = document.getElementById('quiz-reason');
+  const grindEl = document.getElementById('quiz-grind-badge');
+  const priceEl = document.getElementById('quiz-price');
+
+  if (nameEl) nameEl.textContent = product.name;
+  if (reasonEl) reasonEl.textContent = match.reason;
+  if (grindEl) grindEl.textContent = match.grind;
+  if (priceEl) {
+    const converted = convertFromPrices(variant.priceCOP, variant.priceUSD, currency);
+    priceEl.textContent = formatMoney(converted, currency);
+  }
+}
+
+document.querySelectorAll<HTMLButtonElement>('[data-quiz-brew]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    quizBrew = (btn.dataset.quizBrew as BrewChoice) || 'filtrado';
+    document.querySelectorAll<HTMLButtonElement>('[data-quiz-brew]').forEach((b) => {
+      const active = b.dataset.quizBrew === quizBrew;
+      b.className = active
+        ? 'pill-tactile px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[var(--color-gold-roast)] text-[var(--color-ink)] cursor-pointer'
+        : 'pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer';
+    });
+    renderQuizMatch();
+  });
+});
+
+document.querySelectorAll<HTMLButtonElement>('[data-quiz-taste]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    quizTaste = (btn.dataset.quizTaste as TasteProfileChoice) || 'dulce';
+    document.querySelectorAll<HTMLButtonElement>('[data-quiz-taste]').forEach((b) => {
+      const active = b.dataset.quizTaste === quizTaste;
+      b.className = active
+        ? 'pill-tactile px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[var(--color-gold-roast)] text-[var(--color-ink)] cursor-pointer'
+        : 'pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer';
+    });
+    renderQuizMatch();
+  });
+});
+
+document.getElementById('quiz-add-btn')?.addEventListener('click', () => {
+  const match = recommendCoffeeLot({ brew: quizBrew, taste: quizTaste });
+  const product = COFFEE_CATALOG.find((p) => p.id === match.productId) ?? COFFEE_CATALOG[0];
+  const variant = product.variants[0];
+  const existing = cart.find(
+    (c) => c.productId === product.id && c.weightLabel === variant.label && c.grind === match.grind
+  );
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({
+      productId: product.id,
+      name: product.name,
+      weightGrams: variant.weightGrams,
+      weightLabel: variant.label,
+      grind: match.grind,
+      unitPriceCOP: variant.priceCOP,
+      unitPriceUSD: variant.priceUSD,
+      qty: 1,
+      maxStockKg: product.stockKg
+    });
+  }
+  saveState();
+  renderCart();
+  toggleDrawer(true);
+});
+
+// Subtle scroll-reveal entrance (respects reduced motion)
+const revealNodes = document.querySelectorAll<HTMLElement>('.reveal-up');
+const prefersReduced =
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+  revealNodes.forEach((node) => node.classList.add('is-visible'));
+} else {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08 }
+  );
+  revealNodes.forEach((node) => observer.observe(node));
+}
+
 document.querySelectorAll<HTMLButtonElement>('[data-market-btn]').forEach((btn) => {
   btn.addEventListener('click', () => {
     region = btn.dataset.marketBtn === 'INTL' ? 'INTL' : 'CO';
@@ -362,6 +464,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-market-btn]').forEach((btn) 
     if (region === 'INTL' && currency === 'COP') currency = 'USD';
     saveState();
     updateMarketButtons();
+    renderQuizMatch();
   });
 });
 
@@ -371,7 +474,9 @@ document.querySelector<HTMLSelectElement>('[data-currency-select]')?.addEventLis
     currency = val;
     saveState();
     updateMarketButtons();
+    renderQuizMatch();
   }
 });
 
 updateMarketButtons();
+renderQuizMatch();

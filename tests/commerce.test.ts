@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { COFFEE_CATALOG } from '../src/data/products';
 import {
   FNC_SIMPLIFIED_EXPORT_MAX_KG,
+  FREE_SHIPPING_THRESHOLD_COP,
   buildOrderSummaryText,
   calculateCartSummary,
   estimateShipping,
   formatMoney,
+  getFreeShippingProgress,
+  recommendCoffeeLot,
   type CartLine
 } from '../src/lib/commerce';
 
@@ -91,5 +94,47 @@ describe('commerce domain logic', () => {
         expect(variant.priceUSD).toBeGreaterThan(0);
       }
     }
+  });
+
+  it('tracks national free-shipping progress and international FNC capacity', () => {
+    const partial = getFreeShippingProgress(70000, 0.5, 'CO');
+    expect(partial.mode).toBe('free_shipping');
+    if (partial.mode === 'free_shipping') {
+      expect(partial.thresholdCOP).toBe(FREE_SHIPPING_THRESHOLD_COP);
+      expect(partial.remainingCOP).toBe(70000);
+      expect(partial.percent).toBe(50);
+      expect(partial.unlocked).toBe(false);
+    }
+
+    const unlocked = getFreeShippingProgress(150000, 1.5, 'CO');
+    if (unlocked.mode === 'free_shipping') {
+      expect(unlocked.remainingCOP).toBe(0);
+      expect(unlocked.percent).toBe(100);
+      expect(unlocked.unlocked).toBe(true);
+    }
+
+    const exportQuota = getFreeShippingProgress(0, 25.2, 'INTL');
+    expect(exportQuota.mode).toBe('fnc_export');
+    if (exportQuota.mode === 'fnc_export') {
+      expect(exportQuota.percent).toBe(50);
+      expect(exportQuota.remainingKg).toBe(25.2);
+      expect(exportQuota.exceeded).toBe(false);
+    }
+  });
+
+  it('recommends matching lots for all 4 taste/brew profiles', () => {
+    expect(recommendCoffeeLot({ brew: 'regalo', taste: 'dulce' }).productId).toBe('pack-degustacion-origen');
+    expect(recommendCoffeeLot({ brew: 'filtrado', taste: 'frutal' })).toMatchObject({
+      productId: 'bourbon-rosado-microlote',
+      grind: 'V60 / AeroPress'
+    });
+    expect(recommendCoffeeLot({ brew: 'espresso', taste: 'dulce' })).toMatchObject({
+      productId: 'reserva-espresso-casa',
+      grind: 'Espresso'
+    });
+    expect(recommendCoffeeLot({ brew: 'prensa', taste: 'dulce' })).toMatchObject({
+      productId: 'fresno-altura',
+      grind: 'Prensa Francesa'
+    });
   });
 });

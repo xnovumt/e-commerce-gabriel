@@ -35,6 +35,96 @@ export interface CartSummary {
 
 // Regla oficial FNC: modalidad simplificada de exportación por courier (DHL/FedEx) hasta 50.4 kg de café tostado.
 export const FNC_SIMPLIFIED_EXPORT_MAX_KG = 50.4;
+export const FREE_SHIPPING_THRESHOLD_COP = 140000;
+
+export type TasteProfileChoice = 'dulce' | 'frutal' | 'intenso' | 'descubrir';
+export type BrewChoice = 'filtrado' | 'espresso' | 'prensa' | 'regalo';
+
+export type ShippingProgress =
+  | {
+      mode: 'free_shipping';
+      thresholdCOP: number;
+      remainingCOP: number;
+      percent: number;
+      unlocked: boolean;
+    }
+  | {
+      mode: 'fnc_export';
+      limitKg: number;
+      usedKg: number;
+      remainingKg: number;
+      percent: number;
+      exceeded: boolean;
+    };
+
+export function getFreeShippingProgress(
+  subtotalCOP: number,
+  totalKg: number,
+  region: MarketRegion
+): ShippingProgress {
+  if (region === 'INTL') {
+    const safeKg = Math.max(0, Number.isFinite(totalKg) ? totalKg : 0);
+    return {
+      mode: 'fnc_export',
+      limitKg: FNC_SIMPLIFIED_EXPORT_MAX_KG,
+      usedKg: safeKg,
+      remainingKg: Math.max(0, Number((FNC_SIMPLIFIED_EXPORT_MAX_KG - safeKg).toFixed(2))),
+      percent: Math.min(100, Math.round((safeKg / FNC_SIMPLIFIED_EXPORT_MAX_KG) * 100)),
+      exceeded: safeKg > FNC_SIMPLIFIED_EXPORT_MAX_KG
+    };
+  }
+
+  const safeCop = Math.max(0, Number.isFinite(subtotalCOP) ? subtotalCOP : 0);
+  return {
+    mode: 'free_shipping',
+    thresholdCOP: FREE_SHIPPING_THRESHOLD_COP,
+    remainingCOP: Math.max(0, FREE_SHIPPING_THRESHOLD_COP - safeCop),
+    percent: Math.min(100, Math.round((safeCop / FREE_SHIPPING_THRESHOLD_COP) * 100)),
+    unlocked: safeCop >= FREE_SHIPPING_THRESHOLD_COP && safeCop > 0
+  };
+}
+
+export function recommendCoffeeLot(prefs: {
+  brew: BrewChoice;
+  taste: TasteProfileChoice;
+}): { productId: string; grind: GrindOption; reason: string } {
+  const grindMap: Record<BrewChoice, GrindOption> = {
+    filtrado: 'V60 / AeroPress',
+    espresso: 'Espresso',
+    prensa: 'Prensa Francesa',
+    regalo: 'Grano entero'
+  };
+
+  if (prefs.brew === 'regalo' || prefs.taste === 'descubrir') {
+    return {
+      productId: 'pack-degustacion-origen',
+      grind: 'Grano entero',
+      reason: 'Incluye nuestros 3 perfiles principales (3 × 250 g) para comparar origen, proceso y tueste.'
+    };
+  }
+
+  if (prefs.taste === 'frutal') {
+    return {
+      productId: 'bourbon-rosado-microlote',
+      grind: grindMap[prefs.brew],
+      reason: 'Microlote honey de altura con notas florales de jazmín, frutos rojos y miel.'
+    };
+  }
+
+  if (prefs.taste === 'intenso' || prefs.brew === 'espresso') {
+    return {
+      productId: 'reserva-espresso-casa',
+      grind: grindMap[prefs.brew],
+      reason: 'Cuerpo denso, crema persistente y notas dulces a caramelo y chocolate oscuro.'
+    };
+  }
+
+  return {
+    productId: 'fresno-altura',
+    grind: grindMap[prefs.brew],
+    reason: 'Nuestro lote insignia balanceado: panela, mandarina y cacao dulce para cada día.'
+  };
+}
 
 const copFormat = new Intl.NumberFormat('es-CO', {
   style: 'currency',
