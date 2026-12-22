@@ -43,6 +43,22 @@ body {
   background-size: 360px 360px;
 }
 
+/* Patrón minimalista de meridianos, arcos de ruta y retícula sutil para Exportación */
+.bg-meridian-subtle {
+  position: relative;
+  overflow: hidden;
+}
+
+.bg-meridian-subtle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.065;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240' fill='none'%3E%3Ccircle cx='120' cy='120' r='88' stroke='%233b281a' stroke-width='1' stroke-dasharray='4 6'/%3E%3Cellipse cx='120' cy='120' rx='44' ry='88' stroke='%233b281a' stroke-width='0.9'/%3E%3Cpath d='M32 120 H208 M120 32 V208' stroke='%233b281a' stroke-width='0.8' stroke-dasharray='2 5'/%3E%3Cpath d='M48 78 Q120 105 192 78 M48 162 Q120 135 192 162' stroke='%239c4a16' stroke-width='0.9'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-amber-roast);
   outline-offset: 2px;
