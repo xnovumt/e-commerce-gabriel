@@ -1,16 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #1c1714;
-  --color-espresso: #2a201a;
-  --color-cream: #faf7f2;
-  --color-sand: #efe8dd;
-  --color-amber-roast: #9a4a0c;
-  --color-gold-roast: #d99b52;
-  --color-sage: #3f5243;
+  --color-ink: #241b14;
+  --color-espresso: #17110d;
+  --color-mocha: #3a2b20;
+  --color-cream: #fbf7f1;
+  --color-sand: #e8ddd1;
+  --color-warm-gray: #f3ece3;
+  --color-amber-roast: #b45309;
+  --color-gold-roast: #e0a458;
 
-  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Playfair Display", Georgia, serif;
   --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
@@ -22,7 +23,9 @@ body {
   background-color: var(--color-cream);
   color: var(--color-ink);
   font-family: var(--font-body);
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .bg-topo-subtle {
@@ -35,11 +38,12 @@ body {
   inset: 0;
   pointer-events: none;
   opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cpath d='M-20 70 C60 20, 140 120, 220 70 C290 25, 340 80, 390 50' stroke='%231c1714' stroke-width='1.1'/%3E%3Cpath d='M-20 130 C70 80, 150 180, 235 125 C305 80, 345 140, 390 110' stroke='%231c1714' stroke-width='1.1'/%3E%3Cpath d='M-20 200 C55 150, 145 245, 240 190 C310 150, 345 205, 390 175' stroke='%231c1714' stroke-width='1.1'/%3E%3Cpath d='M-20 275 C70 225, 160 315, 250 265 C315 225, 350 275, 390 245' stroke='%231c1714' stroke-width='1.1'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cpath d='M-20 70 C60 20, 140 120, 220 70 C290 25, 340 80, 390 50' stroke='%23241b14' stroke-width='1.1'/%3E%3Cpath d='M-20 130 C70 80, 150 180, 235 125 C305 80, 345 140, 390 110' stroke='%23241b14' stroke-width='1.1'/%3E%3Cpath d='M-20 200 C55 150, 145 245, 240 190 C310 150, 345 205, 390 175' stroke='%23241b14' stroke-width='1.1'/%3E%3Cpath d='M-20 275 C70 225, 160 315, 250 265 C315 225, 350 275, 390 245' stroke='%23241b14' stroke-width='1.1'/%3E%3C/svg%3E");
   background-size: 360px 360px;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-amber-roast);
   outline-offset: 2px;
+  border-radius: 3px;
 }

@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { COFFEE_CATALOG } from '../data/products';
 
 export const GET: APIRoute = ({ site }) => {
-  const baseUrl = (site?.toString() || 'https://origen-tolima.example.com').replace(/\/$/, '');
+  const baseUrl = (site?.toString() || 'https://e-commerce-gabriel.vercel.app').replace(/\/$/, '');
   const paths = ['/', '/exportacion', ...COFFEE_CATALOG.map((p) => `/cafe/${p.slug}`)];
 
   const urls = paths
