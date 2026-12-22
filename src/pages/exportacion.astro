@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Exportación y Reglas · Origen Tolima"
+  description="Qué se puede y qué no se puede hacer en un e-commerce colombiano de café en grano para venta nacional y exportación."
+>
+  <section class="py-16 px-5 bg-topo-subtle border-b border-[var(--color-sand)]">
+    <div class="relative z-10 max-w-4xl mx-auto space-y-4">
+      <span class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--color-amber-roast)]">
+        Guía Operativa y Legal
+      </span>
+      <h1 class="font-display text-4xl sm:text-6xl font-bold text-[var(--color-ink)]">
+        Qué se puede y qué no en e-commerce de café
+      </h1>
+      <p class="text-[#4e4036] text-base sm:text-lg leading-relaxed">
+        Resumen técnico y normativo basado en el procedimiento simplificado de la Federación Nacional de Cafeteros (FNC) y referentes colombianos como Pergamino, Devoción y Café Quindío.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-14 px-5">
+    <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="rounded-3xl bg-white border border-[var(--color-sand)] p-7 space-y-3">
+        <span class="inline-block px-3 py-1 rounded-full bg-[var(--color-sage)]/15 text-[var(--color-sage)] text-xs font-extrabold uppercase">
+          Lo que SÍ se puede
+        </span>
+        <ul class="space-y-2.5 text-sm text-[#4e4036]">
+          <li>• <strong>Venta nacional sin registro exportador:</strong> envíos por transportadora local y pagos en COP con Wompi (Nequi, PSE, tarjeta), Mercado Pago o PayU.</li>
+          <li>• <strong>Exportación simplificada hasta 50.4 kg por guía:</strong> café tostado (grano o molido) por couriers autorizados FNC (<strong>DHL Express</strong> o <strong>FedEx</strong>).</li>
+          <li>• <strong>Registro gratuito en Arcafé (FNC):</strong> con Cámara de Comercio, RUT exportador DIAN y certificación bancaria.</li>
+          <li>• <strong>Pagos internacionales:</strong> cobro en USD mediante Stripe, PayPal o dLocal.</li>
+        </ul>
+      </div>
+
+      <div class="rounded-3xl bg-white border border-[var(--color-sand)] p-7 space-y-3">
+        <span class="inline-block px-3 py-1 rounded-full bg-[var(--color-amber-roast)]/15 text-[var(--color-amber-roast)] text-xs font-extrabold uppercase">
+          Lo que NO se puede
+        </span>
+        <ul class="space-y-2.5 text-sm text-[#4e4036]">
+          <li>• <strong>No</strong> despachar café comercial al exterior sin registro de exportador en Arcafé ni sin anunciar el envío y pagar la contribución cafetera en el Portal Cafetero.</li>
+          <li>• <strong>No</strong> enviar a EE. UU. sin <strong>FDA Prior Notice</strong>, registro de planta tostadora y etiqueta en inglés con peso en oz/lb.</li>
+          <li>• <strong>No</strong> superar 50.4 kg por guía bajo la modalidad simplificada (requiere exportación ordinaria).</li>
+          <li>• <strong>No</strong> usar pasarelas locales solo en COP para tarjetas extranjeras.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

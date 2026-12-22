@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #1c1714;
+  --color-espresso: #2a201a;
+  --color-cream: #faf7f2;
+  --color-sand: #efe8dd;
+  --color-amber-roast: #9a4a0c;
+  --color-gold-roast: #d99b52;
+  --color-sage: #3f5243;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.bg-topo-subtle {
+  position: relative;
+}
+
+.bg-topo-subtle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cpath d='M-20 70 C60 20, 140 120, 220 70 C290 25, 340 80, 390 50' stroke='%231c1714' stroke-width='1.1'/%3E%3Cpath d='M-20 130 C70 80, 150 180, 235 125 C305 80, 345 140, 390 110' stroke='%231c1714' stroke-width='1.1'/%3E%3Cpath d='M-20 200 C55 150, 145 245, 240 190 C310 150, 345 205, 390 175' stroke='%231c1714' stroke-width='1.1'/%3E%3Cpath d='M-20 275 C70 225, 160 315, 250 265 C315 225, 350 275, 390 245' stroke='%231c1714' stroke-width='1.1'/%3E%3C/svg%3E");
+  background-size: 360px 360px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-amber-roast);
+  outline-offset: 2px;
+}

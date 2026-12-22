@@ -1,0 +1,165 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Origen Tolima · Café de Especialidad | Venta Nacional y Exportación',
+  description = 'Café de especialidad colombiano tostado bajo pedido en el norte del Tolima. Envíos nacionales (COP) y exportación simplificada por courier (USD).'
+} = Astro.props;
+
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1c1714" />
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <!-- Top Market Bar -->
+    <div class="bg-[var(--color-ink)] text-[var(--color-cream)] text-xs py-2 px-4">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <p class="font-medium tracking-wide">
+          Fresca y atemporal · Tueste en origen (Fresno &amp; Norte del Tolima) · Envíos Colombia y Exterior
+        </p>
+        <div class="flex items-center gap-2" role="group" aria-label="Mercado y moneda">
+          <button
+            type="button"
+            data-market-btn="CO"
+            class="px-2.5 py-1 rounded-full font-bold transition-colors bg-[var(--color-gold-roast)] text-[var(--color-ink)]"
+          >
+            Colombia (COP)
+          </button>
+          <button
+            type="button"
+            data-market-btn="INTL"
+            class="px-2.5 py-1 rounded-full font-bold transition-colors bg-white/10 text-white hover:bg-white/20"
+          >
+            Exportación (USD)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-[var(--color-cream)]/90 border-b border-[var(--color-sand)]">
+      <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-baseline gap-2.5">
+          <span class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-ink)]">
+            Origen Tolima
+          </span>
+          <span class="hidden sm:inline text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--color-amber-roast)]">
+            Coffee Roasters
+          </span>
+        </a>
+
+        <nav class="flex items-center gap-5 text-sm font-semibold">
+          <a href="/#catalogo" class="hover:text-[var(--color-amber-roast)] transition-colors">Catálogo</a>
+          <a href="/exportacion" class="hover:text-[var(--color-amber-roast)] transition-colors">Exportación y Reglas</a>
+          <button
+            type="button"
+            id="open-cart-btn"
+            class="px-4 py-2 rounded-full bg-[var(--color-ink)] text-[var(--color-cream)] hover:bg-[var(--color-amber-roast)] transition-colors inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider"
+          >
+            <span>Pedido</span>
+            <span id="cart-badge" class="px-1.5 py-0.5 rounded-full bg-[var(--color-gold-roast)] text-[var(--color-ink)] text-[11px] tabular-nums">
+              0
+            </span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- Asymmetric Editorial Footer -->
+    <footer class="bg-[var(--color-ink)] text-[var(--color-cream)] border-t border-white/10">
+      <div class="max-w-6xl mx-auto px-5 py-12 grid grid-cols-1 md:grid-cols-12 gap-8 items-end">
+        <div class="md:col-span-7 space-y-3">
+          <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-[var(--color-gold-roast)]">
+            Marca Independiente · Respaldo Cafetero
+          </p>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold leading-none text-white">
+            Fresca y atemporal.
+          </h2>
+          <p class="text-sm text-[#cfc4b8] max-w-xl leading-relaxed">
+            E-commerce diseñado para comercializar café de especialidad colombiano dentro y fuera del país con trazabilidad, inventario por kilogramo y cumplimiento normativo FNC.
+          </p>
+        </div>
+        <div class="md:col-span-5 flex flex-wrap md:justify-end gap-2.5 text-xs font-semibold">
+          <a href="/#catalogo" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-[var(--color-gold-roast)] hover:text-[var(--color-ink)] transition-colors">Catálogo</a>
+          <a href="/exportacion" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-[var(--color-gold-roast)] hover:text-[var(--color-ink)] transition-colors">Qué se puede y qué no</a>
+        </div>
+      </div>
+      <div class="border-t border-white/10 py-4 px-5 text-xs text-[#a8998c]">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-2">
+          <span>&copy; {new Date().getFullYear()} Origen Tolima · Proyecto E-commerce</span>
+          <span>Hecho by xnovum</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Cart Drawer -->
+    <div id="cart-overlay" class="fixed inset-0 z-50 hidden">
+      <div id="cart-scrim" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
+      <aside
+        class="absolute right-0 top-0 h-full w-full max-w-md bg-[var(--color-cream)] text-[var(--color-ink)] shadow-2xl flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Resumen de pedido"
+      >
+        <div class="p-5 border-b border-[var(--color-sand)] flex items-center justify-between">
+          <div>
+            <h2 class="font-display text-2xl font-bold">Tu Pedido</h2>
+            <p id="cart-market-label" class="text-xs font-semibold text-[var(--color-amber-roast)]"></p>
+          </div>
+          <button type="button" id="close-cart-btn" class="px-3 py-1.5 rounded-lg border border-[var(--color-sand)] text-xs font-bold">
+            Cerrar
+          </button>
+        </div>
+
+        <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+        <div id="cart-alerts" class="px-5 space-y-2"></div>
+
+        <div class="p-5 border-t border-[var(--color-sand)] bg-white space-y-3">
+          <div class="space-y-1 text-sm">
+            <div class="flex justify-between text-[#6b5b4e]">
+              <span>Peso total</span>
+              <span id="cart-weight" class="font-bold tabular-nums">0 kg</span>
+            </div>
+            <div class="flex justify-between text-[#6b5b4e]">
+              <span>Envío estimado</span>
+              <span id="cart-shipping" class="font-bold tabular-nums">$0</span>
+            </div>
+            <div class="flex justify-between text-lg font-extrabold pt-1 border-t border-[var(--color-sand)]">
+              <span>Total</span>
+              <span id="cart-total" class="font-display text-2xl text-[var(--color-amber-roast)] tabular-nums">$0</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="checkout-btn"
+            class="w-full py-3.5 px-5 rounded-xl bg-[var(--color-ink)] text-[var(--color-cream)] hover:bg-[var(--color-amber-roast)] font-extrabold text-xs uppercase tracking-wider transition-colors disabled:opacity-40"
+          >
+            Confirmar / Enviar Orden
+          </button>
+          <p id="checkout-note" class="text-[11px] text-[#6b5b4e] text-center"></p>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      import '../scripts/storefront';
+    </script>
+  </body>
+</html>
