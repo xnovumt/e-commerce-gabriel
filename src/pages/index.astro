@@ -94,13 +94,13 @@ const heroVariant = heroProduct.variants[0];
           <button type="button" data-roast-filter="all" class="shrink-0 px-4 py-2 rounded-full text-xs font-extrabold bg-[var(--color-ink)] text-white">
             Todos
           </button>
-          <button type="button" data-roast-filter="Claro" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white border border-[var(--color-sand)] text-[var(--color-ink)]">
+          <button type="button" data-roast-filter="Claro" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)]">
             Tueste Claro
           </button>
-          <button type="button" data-roast-filter="Medio" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white border border-[var(--color-sand)] text-[var(--color-ink)]">
+          <button type="button" data-roast-filter="Medio" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)]">
             Tueste Medio
           </button>
-          <button type="button" data-roast-filter="Medio-Alto" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white border border-[var(--color-sand)] text-[var(--color-ink)]">
+          <button type="button" data-roast-filter="Medio-Alto" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)]">
             Medio-Alto
           </button>
         </div>
@@ -113,7 +113,7 @@ const heroVariant = heroProduct.variants[0];
           const batchCode = `LOTE 0${index + 1}`;
           return (
             <article
-              class="group rounded-3xl bg-white border border-[var(--color-sand)] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col justify-between"
+              class="group rounded-3xl bg-[var(--color-surface)] border border-[var(--color-sand)] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 flex flex-col justify-between"
               data-product-card={product.id}
               data-roast={product.roast}
             >
@@ -185,7 +185,7 @@ const heroVariant = heroProduct.variants[0];
               </div>
 
               <!-- Tactile Pill Selectors (Mobile-Friendly) + Price -->
-              <div class="px-5 sm:px-6 pb-6 pt-4 border-t border-[var(--color-sand)] bg-[#fdfbf8] space-y-4">
+              <div class="px-5 sm:px-6 pb-6 pt-4 border-t border-[var(--color-sand)] bg-[var(--color-warm-gray)]/45 space-y-4">
                 <!-- Weight Pills -->
                 <div class="space-y-1.5">
                   <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6b5b4e]">
@@ -202,7 +202,7 @@ const heroVariant = heroProduct.variants[0];
                         data-usd={v.priceUSD}
                         class={vIdx === 0
                           ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[var(--color-ink)] text-white'
-                          : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-[var(--color-sand)] text-[var(--color-ink)] hover:border-[var(--color-amber-roast)]'}
+                          : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] hover:border-[var(--color-amber-roast)]'}
                       >
                         {v.label}
                       </button>
@@ -223,7 +223,7 @@ const heroVariant = heroProduct.variants[0];
                         data-grind={g}
                         class={gIdx === 0
                           ? 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-[var(--color-amber-roast)] text-white'
-                          : 'px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-[var(--color-sand)] text-[#3a2b20] hover:border-[var(--color-amber-roast)]'}
+                          : 'px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[#3a2b20] hover:border-[var(--color-amber-roast)]'}
                       >
                         {g}
                       </button>
@@ -271,7 +271,7 @@ const heroVariant = heroProduct.variants[0];
   </section>
 
   <!-- Origin & Logistics Highlight Strip -->
-  <section class="py-12 px-5 bg-white border-t border-[var(--color-sand)]">
+  <section class="py-12 px-5 bg-[var(--color-surface)] border-t border-[var(--color-sand)]">
     <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-left">
       <div class="p-6 rounded-2xl bg-[var(--color-cream)] border border-[var(--color-sand)] space-y-1.5">
         <span class="text-xs font-extrabold uppercase tracking-widest text-[var(--color-amber-roast)]">01 · Frescura</span>

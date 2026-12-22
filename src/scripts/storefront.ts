@@ -105,7 +105,7 @@ function renderCart(): void {
         .map((line, index) => {
           const unit = region === 'CO' ? line.unitPriceCOP : line.unitPriceUSD;
           return `
-            <div class="p-3.5 rounded-2xl bg-white border border-[var(--color-sand)] flex items-center justify-between gap-3">
+            <div class="p-3.5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-sand)] flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <p class="font-bold text-sm truncate">${line.name}</p>
                 <p class="text-xs text-[#6b5b4e]">${line.weightLabel} · ${line.grind}</p>
@@ -175,7 +175,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-roast-filter]').forEach((btn
       const active = b.dataset.roastFilter === selected;
       b.className = active
         ? 'shrink-0 px-4 py-2 rounded-full text-xs font-extrabold bg-[var(--color-ink)] text-white'
-        : 'shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white border border-[var(--color-sand)] text-[var(--color-ink)]';
+        : 'shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)]';
     });
     document.querySelectorAll<HTMLElement>('[data-product-card]').forEach((card) => {
       const roast = card.dataset.roast || '';
@@ -195,7 +195,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-weight-pill]').forEach((pill
       const active = p === pill;
       p.className = active
         ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[var(--color-ink)] text-white'
-        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-[var(--color-sand)] text-[var(--color-ink)] hover:border-[var(--color-amber-roast)]';
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] hover:border-[var(--color-amber-roast)]';
     });
 
     const addBtn = document.querySelector<HTMLButtonElement>(`[data-add-product="${productId}"]`);
@@ -225,7 +225,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-grind-pill]').forEach((pill)
       const active = p === pill;
       p.className = active
         ? 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-[var(--color-amber-roast)] text-white'
-        : 'px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-[var(--color-sand)] text-[#3a2b20] hover:border-[var(--color-amber-roast)]';
+        : 'px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[#3a2b20] hover:border-[var(--color-amber-roast)]';
     });
 
     const addBtn = document.querySelector<HTMLButtonElement>(`[data-add-product="${productId}"]`);

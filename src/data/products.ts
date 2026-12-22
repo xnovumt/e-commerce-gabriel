@@ -56,8 +56,8 @@ export const COFFEE_CATALOG: CoffeeProduct[] = [
     notes: ['Panela', 'Mandarina', 'Cacao dulce'],
     description:
       'Lote seleccionado de caficultores de altura en el norte del Tolima. Tostado en pequeños baches y empacado con válvula desgasificadora para preservar su aroma nacional e internacionalmente.',
-    image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1000&q=80',
-    imageAlt: 'Taza de café de especialidad y granos tostados de altura',
+    image: 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=1000&q=80',
+    imageAlt: 'Bolsa de café de especialidad colombiano con granos tostados',
     profile: { acidity: 4, body: 3, sweetness: 5 },
     stockKg: 42,
     badge: 'Más vendido',
