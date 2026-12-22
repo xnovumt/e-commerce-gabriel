@@ -1,0 +1,173 @@
+import { generateOrderReference, validateCheckoutInput, type CheckoutInput } from '../lib/checkout';
+import {
+  buildOrderSummaryText,
+  calculateCartSummary,
+  formatMoney,
+  type CartLine,
+  type MarketRegion
+} from '../lib/commerce';
+
+const STORAGE_KEY = 'origen_tolima_cart_v1';
+const MARKET_KEY = 'origen_tolima_market_v1';
+const ORDERS_KEY = 'origen_tolima_orders_v1';
+
+function getRegion(): MarketRegion {
+  const saved = localStorage.getItem(MARKET_KEY);
+  return saved === 'INTL' ? 'INTL' : 'CO';
+}
+
+function getCart(): CartLine[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as CartLine[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+let lastWhatsAppMsg = '';
+
+function syncCheckoutView(): void {
+  const region = getRegion();
+  const cart = getCart();
+  const summary = calculateCartSummary(cart, region);
+
+  const subtitle = document.getElementById('checkout-region-subtitle');
+  const fieldsCo = document.getElementById('fields-co');
+  const fieldsIntl = document.getElementById('fields-intl');
+  const paymentBox = document.getElementById('payment-options');
+  const itemsEl = document.getElementById('co-summary-items');
+  const weightEl = document.getElementById('co-weight');
+  const shippingEl = document.getElementById('co-shipping');
+  const totalEl = document.getElementById('co-total');
+
+  if (subtitle) {
+    subtitle.textContent =
+      region === 'CO'
+        ? 'Despacho Nacional (Colombia · COP) · Wompi / PSE / Nequi'
+        : 'Exportación Simplificada FNC (Internacional · USD) · DHL / FedEx';
+  }
+
+  fieldsCo?.classList.toggle('hidden', region !== 'CO');
+  fieldsIntl?.classList.toggle('hidden', region !== 'INTL');
+
+  if (paymentBox) {
+    paymentBox.innerHTML =
+      region === 'CO'
+        ? `<label class="p-3.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-amber-roast)] flex items-center gap-2 cursor-pointer">
+             <input type="radio" name="paymentMethod" value="wompi" checked />
+             <span>Wompi (Nequi, PSE, Tarjeta COP)</span>
+           </label>`
+        : `<label class="p-3.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-amber-roast)] flex items-center gap-2 cursor-pointer">
+             <input type="radio" name="paymentMethod" value="stripe" checked />
+             <span>Tarjeta Internacional (Stripe USD)</span>
+           </label>
+           <label class="p-3.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] flex items-center gap-2 cursor-pointer">
+             <input type="radio" name="paymentMethod" value="paypal" />
+             <span>PayPal (USD)</span>
+           </label>`;
+  }
+
+  if (itemsEl) {
+    itemsEl.innerHTML =
+      cart.length === 0
+        ? '<p class="text-xs text-[var(--color-mocha)]">Tu carrito está vacío.</p>'
+        : cart
+            .map((line) => {
+              const unit = region === 'CO' ? line.unitPriceCOP : line.unitPriceUSD;
+              return `<div class="flex justify-between gap-2">
+                <span>${line.qty}x ${line.name} (${line.weightLabel}, ${line.grind})</span>
+                <span class="font-bold tabular-nums">${formatMoney(unit * line.qty, summary.currency)}</span>
+              </div>`;
+            })
+            .join('');
+  }
+
+  if (weightEl) weightEl.textContent = `${summary.totalKg} kg`;
+  if (shippingEl) {
+    shippingEl.textContent =
+      summary.shipping === 0 && summary.subtotal > 0
+        ? 'Gratis'
+        : formatMoney(summary.shipping, summary.currency);
+  }
+  if (totalEl) totalEl.textContent = formatMoney(summary.total, summary.currency);
+}
+
+document.querySelectorAll<HTMLButtonElement>('[data-market-btn]').forEach((btn) => {
+  btn.addEventListener('click', () => setTimeout(syncCheckoutView, 0));
+});
+
+const form = document.getElementById('checkout-form') as HTMLFormElement | null;
+form?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const region = getRegion();
+  const cart = getCart();
+  const data = new FormData(form);
+
+  const input: CheckoutInput = {
+    region,
+    fullName: String(data.get('fullName') || ''),
+    email: String(data.get('email') || ''),
+    phone: String(data.get('phone') || ''),
+    documentId: String(data.get('documentId') || ''),
+    department: String(data.get('department') || ''),
+    country: String(data.get('country') || ''),
+    postalCode: String(data.get('postalCode') || ''),
+    city: String(data.get('city') || ''),
+    address: String(data.get('address') || ''),
+    paymentMethod: (String(data.get('paymentMethod') || (region === 'CO' ? 'wompi' : 'stripe')) as CheckoutInput['paymentMethod']),
+    notes: String(data.get('notes') || '')
+  };
+
+  const validation = validateCheckoutInput(input, cart);
+  const errorsEl = document.getElementById('checkout-errors');
+
+  if (!validation.ok) {
+    if (errorsEl) {
+      errorsEl.innerHTML = Object.values(validation.errors)
+        .map((msg) => `<p>• ${msg}</p>`)
+        .join('');
+      errorsEl.classList.remove('hidden');
+    }
+    return;
+  }
+
+  errorsEl?.classList.add('hidden');
+  const orderRef = generateOrderReference();
+  const summary = calculateCartSummary(cart, region);
+
+  // Persist locally so /admin (next step) can inspect created orders until DB/payment webhook is wired.
+  try {
+    const existingRaw = localStorage.getItem(ORDERS_KEY);
+    const existing = existingRaw ? (JSON.parse(existingRaw) as unknown[]) : [];
+    existing.unshift({
+      reference: orderRef,
+      createdAt: new Date().toISOString(),
+      status: 'pending_payment',
+      customer: input,
+      items: cart,
+      summary
+    });
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(existing));
+  } catch {
+    // ignore storage errors
+  }
+
+  lastWhatsAppMsg = `${orderRef}\n${buildOrderSummaryText(cart, region)}\nCliente: ${input.fullName} · ${input.city} (${input.address})`;
+
+  const receipt = document.getElementById('order-receipt');
+  const receiptRef = document.getElementById('receipt-ref');
+  const receiptDetail = document.getElementById('receipt-detail');
+  if (receiptRef) receiptRef.textContent = `Orden ${orderRef}`;
+  if (receiptDetail) {
+    receiptDetail.textContent = `Total: ${formatMoney(summary.total, summary.currency)} ${summary.currency} · Método: ${input.paymentMethod.toUpperCase()}. Lista para conectar redirección real de pago.`;
+  }
+  receipt?.classList.remove('hidden');
+});
+
+document.getElementById('receipt-whatsapp-btn')?.addEventListener('click', () => {
+  if (!lastWhatsAppMsg) return;
+  window.open(`https://wa.me/573118332970?text=${encodeURIComponent(lastWhatsAppMsg)}`, '_blank', 'noopener,noreferrer');
+});
+
+syncCheckoutView();

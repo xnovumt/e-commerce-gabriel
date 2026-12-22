@@ -321,9 +321,7 @@ document.getElementById('cart-scrim')?.addEventListener('click', () => toggleDra
 
 document.getElementById('checkout-btn')?.addEventListener('click', () => {
   if (cart.length === 0) return;
-  const summaryText = buildOrderSummaryText(cart, region);
-  const phone = '573118332970';
-  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(summaryText)}`, '_blank', 'noopener,noreferrer');
+  window.location.href = '/checkout';
 });
 
 updateMarketButtons();

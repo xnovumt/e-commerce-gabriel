@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Finalizar Pedido · Origen Tolima"
+  description="Checkout nacional (Colombia) y exportación internacional."
+>
+  <section class="py-10 sm:py-14 px-4 sm:px-5 bg-topo-subtle">
+    <div class="relative z-10 max-w-5xl mx-auto space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <a href="/#catalogo" class="text-xs font-bold uppercase tracking-wider text-[var(--color-amber-roast)] hover:underline">
+            &larr; Seguir comprando
+          </a>
+          <h1 class="font-display text-3xl sm:text-5xl font-black text-[var(--color-ink)] mt-2">
+            Finalizar Pedido
+          </h1>
+          <p id="checkout-region-subtitle" class="text-sm text-[var(--color-espresso)] mt-1"></p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left: Shipping & Payment Form -->
+        <form id="checkout-form" novalidate class="lg:col-span-7 rounded-3xl bg-[var(--color-surface)] border border-[var(--color-sand)] p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="space-y-4">
+            <h2 class="font-display text-2xl font-bold text-[var(--color-ink)]">1. Datos de contacto</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="block text-xs font-bold text-[var(--color-mocha)]">
+                Nombre completo *
+                <input id="co-fullName" name="fullName" type="text" required class="mt-1 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 py-2.5 text-sm text-[var(--color-ink)]" placeholder="Ej. Camila Rodríguez" />
+              </label>
+              <label class="block text-xs font-bold text-[var(--color-mocha)]">
+                Correo electrónico *
+                <input id="co-email" name="email" type="email" required class="mt-1 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 py-2.5 text-sm text-[var(--color-ink)]" placeholder="tu@correo.com" />
+              </label>
+            </div>
+            <label class="block text-xs font-bold text-[var(--color-mocha)]">
+              Teléfono / WhatsApp *
+              <input id="co-phone" name="phone" type="tel" required class="mt-1 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 py-2.5 text-sm text-[var(--color-ink)]" placeholder="+57 311 000 0000" />
+            </label>
+          </div>
+
+          <div class="space-y-4 pt-4 border-t border-[var(--color-sand)]">
+            <h2 class="font-display text-2xl font-bold text-[var(--color-ink)]">2. Dirección de entrega</h2>
+
+            <!-- Colombia-only fields -->
+            <div id="fields-co" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="block text-xs font-bold text-[var(--color-mocha)]">
+                Cédula o NIT (Factura DIAN) *
+                <input id="co-documentId" name="documentId" type="text" class="mt-1 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 py-2.5 text-sm text-[var(--color-ink)]" placeholder="Ej. 1012345678" />
+              </label>
+              <label class="block text-xs font-bold text-[var(--color-mocha)]">
+                Departamento *
+                <input id="co-department" name="department" type="text" class="mt-1 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 py-2.5 text-sm text-[var(--color-ink)]" placeholder="Ej. Tolima / Cundinamarca" />
+              </label>
+            </div>
+
+            <!-- International-only fields -->
+            <div id="fields-intl" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="block text-xs font-bold text-[var(--color-mocha)]">
+                País de destino *
+                <select id="co-country" name="country" class="mt-1 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 py-2.5 text-sm text-[var(--color-ink)]">
+                  <option value="Estados Unidos">Estados Unidos (FDA Prior Notice)</option>
+                  <option value="Canadá">Canadá</option>
+                  <option value="España">España</option>
+                  <option value="Reino Unido">Reino Unido</option>
+                  <option value="Alemania">Alemania</option>
+                  <option value="Otro">Otro país</option>
+                </select>
+              </label>
+              <label class="block text-xs font-bold text-[var(--color-mocha)]">
+                Código Postal (ZIP) *
+                <input id="co-postalCode" name="postalCode" type="text" class="mt-1 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 py-2.5 text-sm text-[var(--color-ink)]" placeholder="Ej. 33131" />
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="block text-xs font-bold text-[var(--color-mocha)]">
+                Ciudad *
+                <input id="co-city" name="city" type="text" required class="mt-1 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 py-2.5 text-sm text-[var(--color-ink)]" placeholder="Ciudad" />
+              </label>
+              <label class="block text-xs font-bold text-[var(--color-mocha)]">
+                Dirección completa *
+                <input id="co-address" name="address" type="text" required class="mt-1 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 py-2.5 text-sm text-[var(--color-ink)]" placeholder="Calle, número, apto / barrio" />
+              </label>
+            </div>
+
+            <label class="block text-xs font-bold text-[var(--color-mocha)]">
+              Notas de entrega o tueste (opcional)
+              <textarea id="co-notes" name="notes" rows="2" class="mt-1 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3.5 py-2 text-sm text-[var(--color-ink)]" placeholder="Ej. Dejar en portería / método de preparación"></textarea>
+            </label>
+          </div>
+
+          <div class="space-y-3 pt-4 border-t border-[var(--color-sand)]">
+            <h2 class="font-display text-2xl font-bold text-[var(--color-ink)]">3. Método de pago</h2>
+            <div id="payment-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-bold"></div>
+          </div>
+
+          <div id="checkout-errors" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 space-y-1"></div>
+
+          <button
+            type="submit"
+            id="place-order-btn"
+            class="w-full py-4 px-6 rounded-xl bg-[var(--color-amber-roast)] text-[var(--color-surface)] hover:bg-[var(--color-ink)] font-extrabold text-xs uppercase tracking-wider transition-colors"
+          >
+            Generar Orden de Compra
+          </button>
+        </form>
+
+        <!-- Right: Order Summary + Receipt -->
+        <aside class="lg:col-span-5 space-y-5">
+          <div class="rounded-3xl bg-[var(--color-surface)] border border-[var(--color-sand)] p-6 shadow-sm space-y-4">
+            <h2 class="font-display text-2xl font-bold text-[var(--color-ink)]">Resumen del Pedido</h2>
+            <div id="co-summary-items" class="space-y-2.5 text-sm"></div>
+            <div class="pt-4 border-t border-[var(--color-sand)] space-y-1.5 text-sm">
+              <div class="flex justify-between text-[var(--color-mocha)]">
+                <span>Peso total</span>
+                <span id="co-weight" class="font-bold tabular-nums">0 kg</span>
+              </div>
+              <div class="flex justify-between text-[var(--color-mocha)]">
+                <span>Envío estimado</span>
+                <span id="co-shipping" class="font-bold tabular-nums">$0</span>
+              </div>
+              <div class="flex justify-between text-lg font-extrabold pt-2 border-t border-[var(--color-sand)]">
+                <span>Total</span>
+                <span id="co-total" class="font-display text-2xl text-[var(--color-amber-roast)] tabular-nums">$0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Confirmed Order Receipt (shown on submit) -->
+          <div id="order-receipt" class="hidden rounded-3xl bg-[var(--color-espresso)] text-[var(--color-surface)] p-6 shadow-lg space-y-3 border border-[var(--color-gold-roast)]/40">
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-[var(--color-gold-roast)]">
+              Orden Registrada (Pre-pasarela)
+            </span>
+            <h3 id="receipt-ref" class="font-display text-2xl font-bold"></h3>
+            <p id="receipt-detail" class="text-xs text-[#e8d8c3] leading-relaxed"></p>
+            <button
+              type="button"
+              id="receipt-whatsapp-btn"
+              class="w-full py-3 px-4 rounded-xl bg-[var(--color-gold-roast)] text-[var(--color-ink)] font-extrabold text-xs uppercase tracking-wider hover:bg-[var(--color-surface)] transition-colors"
+            >
+              Enviar respaldo por WhatsApp
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import '../scripts/checkout';
+  </script>
+</BaseLayout>
