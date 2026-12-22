@@ -107,33 +107,38 @@ import '../styles/global.css';
       <slot />
     </main>
 
-    <!-- Asymmetric Editorial Footer (warm cocoa & cream) -->
+    <!-- Compact Footer (warm cocoa & cream, matching Coloquial) -->
     <footer class="bg-[var(--color-espresso)] text-[var(--color-surface)] border-t border-[var(--color-mocha)]/40">
-      <div class="max-w-6xl mx-auto px-5 py-12 grid grid-cols-1 md:grid-cols-12 gap-8 items-end">
-        <div class="md:col-span-7 space-y-3">
-          <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-[var(--color-gold-roast)]">
-            Tueste en Origen · Colombia para el Mundo
-          </p>
-          <h2 class="font-display text-4xl sm:text-5xl font-black leading-none text-[var(--color-surface)]">
-            Fresca y atemporal.
-          </h2>
-          <p class="text-sm text-[#e8d8c3] max-w-xl leading-relaxed">
-            Café de especialidad seleccionado en altura, empacado con válvula desgasificadora y trazabilidad lote a lote.
-          </p>
-        </div>
-        <div class="md:col-span-5 flex flex-wrap md:justify-end gap-2.5 text-xs font-semibold">
-          <a href="/#catalogo" class="px-4 py-2.5 rounded-xl bg-[var(--color-mocha)]/50 border border-[var(--color-gold-roast)]/25 hover:bg-[var(--color-gold-roast)] hover:text-[var(--color-ink)] transition-colors">Catálogo</a>
-          <a href="/exportacion" class="px-4 py-2.5 rounded-xl bg-[var(--color-mocha)]/50 border border-[var(--color-gold-roast)]/25 hover:bg-[var(--color-gold-roast)] hover:text-[var(--color-ink)] transition-colors">Guía de Exportación</a>
-          <a href="/suscripciones" class="px-4 py-2.5 rounded-xl bg-[var(--color-mocha)]/50 border border-[var(--color-gold-roast)]/25 hover:bg-[var(--color-gold-roast)] hover:text-[var(--color-ink)] transition-colors">Suscripciones &amp; B2B</a>
-          <a href="/admin" class="px-4 py-2.5 rounded-xl bg-[var(--color-mocha)]/50 border border-[var(--color-gold-roast)]/25 hover:bg-[var(--color-gold-roast)] hover:text-[var(--color-ink)] transition-colors">Panel Admin</a>
+      <div class="bg-topo-light bg-gradient-to-b from-[#4a3525] to-[#3b281a]">
+        <div class="relative z-10 max-w-6xl mx-auto px-5 py-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-1">
+            <span class="font-display text-2xl font-black text-[var(--color-surface)]">Origen Tolima</span>
+            <p class="text-xs text-[#e8d8c3]">Tolima, Colombia · Nacional &amp; Exportación</p>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4 lg:gap-6">
+            <nav aria-label="Navegación del pie de página" class="flex flex-wrap gap-x-4 gap-y-2 text-xs font-semibold text-[#e8d8c3]">
+              <a href="/#catalogo" class="hover:text-[var(--color-gold-roast)] transition-colors">Catálogo</a>
+              <a href="/exportacion" class="hover:text-[var(--color-gold-roast)] transition-colors">Exportación</a>
+              <a href="/suscripciones" class="hover:text-[var(--color-gold-roast)] transition-colors">Suscripciones</a>
+              <a href="/admin" class="hover:text-[var(--color-gold-roast)] transition-colors">Admin</a>
+            </nav>
+            <a
+              href="https://wa.me/573118332970?text=Hola%20Origen%20Tolima%2C%20quiero%20informaci%C3%B3n%20sobre%20sus%20lotes%20de%20caf%C3%A9."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cta-shimmer px-5 py-2.5 rounded-xl bg-[var(--color-gold-roast)] text-[var(--color-ink)] font-extrabold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 shrink-0"
+            >
+              <span>Hablar por WhatsApp</span>
+            </a>
+          </div>
         </div>
       </div>
-      <div class="border-t border-[var(--color-mocha)]/40 py-4 px-5 text-xs text-[#d6c3ac]">
-        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-2">
+      <div class="border-t border-[var(--color-mocha)]/40 py-3.5 px-5 text-xs text-[#d6c3ac]">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
           <div class="flex flex-wrap items-center gap-3">
-            <span>&copy; {new Date().getFullYear()} Origen Tolima · Venta Nacional &amp; Exportación</span>
-            <a href="/privacidad" class="underline hover:text-[var(--color-surface)]">Privacidad (Ley 1581)</a>
-            <a href="/terminos" class="underline hover:text-[var(--color-surface)]">Términos y Retracto</a>
+            <span>&copy; {new Date().getFullYear()} Origen Tolima</span>
+            <a href="/privacidad" class="hover:text-[var(--color-surface)] underline">Privacidad</a>
+            <a href="/terminos" class="hover:text-[var(--color-surface)] underline">Términos</a>
           </div>
           <span>Hecho by <strong class="text-[var(--color-gold-roast)]">xnovum</strong></span>
         </div>
