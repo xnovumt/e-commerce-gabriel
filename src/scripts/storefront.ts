@@ -218,8 +218,8 @@ document.querySelectorAll<HTMLButtonElement>('[data-roast-filter]').forEach((btn
     document.querySelectorAll<HTMLButtonElement>('[data-roast-filter]').forEach((b) => {
       const active = b.dataset.roastFilter === selected;
       b.className = active
-        ? 'pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-extrabold bg-[var(--color-ink)] text-white cursor-pointer'
-        : 'pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] cursor-pointer';
+        ? 'pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-extrabold bg-[var(--color-gold-roast)] text-[var(--color-ink)] shadow-sm cursor-pointer'
+        : 'pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white/10 border border-[var(--color-gold-roast)]/35 text-[var(--color-surface)] hover:bg-white/20 cursor-pointer';
     });
     document.querySelectorAll<HTMLElement>('[data-product-card]').forEach((card) => {
       const roast = card.dataset.roast || '';

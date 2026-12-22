@@ -54,7 +54,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.09;
+  opacity: 0.12;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none'%3E%3Cpath d='M-20 70 C60 20, 140 120, 220 70 C290 25, 340 80, 390 50' stroke='%23f5eadb' stroke-width='1.1'/%3E%3Cpath d='M-20 130 C70 80, 150 180, 235 125 C305 80, 345 140, 390 110' stroke='%23d8a466' stroke-width='1.1'/%3E%3Cpath d='M-20 200 C55 150, 145 245, 240 190 C310 150, 345 205, 390 175' stroke='%23f5eadb' stroke-width='1.1'/%3E%3Cpath d='M-20 275 C70 225, 160 315, 250 265 C315 225, 350 275, 390 245' stroke='%23d8a466' stroke-width='1.1'/%3E%3C/svg%3E");
   background-size: 360px 360px;
 }
@@ -127,6 +127,30 @@ body {
   box-shadow:
     0 18px 34px -14px rgba(156, 74, 22, 0.34),
     0 0 0 1px rgba(156, 74, 22, 0.42);
+}
+
+#catalogo .card-tactile {
+  box-shadow:
+    0 18px 38px -12px rgba(12, 6, 3, 0.6),
+    0 6px 14px -4px rgba(12, 6, 3, 0.42),
+    0 0 0 1px rgba(216, 164, 102, 0.14);
+}
+
+@media (hover: hover) {
+  #catalogo .card-tactile:hover {
+    border-color: rgba(216, 164, 102, 0.55);
+    box-shadow:
+      0 28px 54px -14px rgba(12, 6, 3, 0.72),
+      0 10px 22px -6px rgba(156, 74, 22, 0.25),
+      0 0 0 1px rgba(216, 164, 102, 0.45);
+  }
+}
+
+#catalogo .card-tactile:active {
+  border-color: rgba(216, 164, 102, 0.6);
+  box-shadow:
+    0 20px 38px -12px rgba(12, 6, 3, 0.68),
+    0 0 0 1px rgba(216, 164, 102, 0.5);
 }
 
 .pill-tactile {
