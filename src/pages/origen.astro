@@ -1,0 +1,283 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { EDITORIAL_CHAPTERS } from '../data/stories';
+
+const featuredChapter = EDITORIAL_CHAPTERS[0];
+const companionChapters = EDITORIAL_CHAPTERS.slice(1);
+---
+
+<BaseLayout
+  title="Origen y Crónicas · Origen Tolima"
+  description="Las montañas del Tolima contadas con respeto y rigor: narrativa editorial, 430 nombres y archivo audiovisual."
+  pageTitleKey="title.origen"
+>
+  <!-- Hero Editorial -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-[#3b281a] via-[#4a3525] to-[#2b1d14] bg-topo-light text-[var(--color-surface)] border-b border-[var(--color-gold-roast)]/25 py-14 sm:py-20 px-4 sm:px-5">
+    <div class="relative z-10 max-w-5xl mx-auto space-y-5">
+      <span data-i18n="origen.eyebrow" class="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.22em] text-[var(--color-gold-roast)] block">
+        Narrativa · Origen &amp; Oficio
+      </span>
+      <h1 data-i18n="origen.title" class="font-display text-4xl sm:text-5xl md:text-6xl font-black leading-[1.02] text-[var(--color-surface)] max-w-3xl">
+        Las montañas del Tolima, contadas con respeto
+      </h1>
+      <p data-i18n="origen.subtitle" class="text-sm sm:text-base md:text-lg text-[#f0e3d1] leading-relaxed max-w-2xl">
+        Una historia sobria sobre personas que dominan el oficio del café en altura, 430 nombres iterados hasta hallar la calma y una forma honesta de enviar cada cosecha.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a
+          href="#videos"
+          data-i18n="origen.jumpVideos"
+          class="cta-shimmer px-5 py-3 rounded-xl bg-[var(--color-gold-roast)] text-[var(--color-ink)] font-extrabold text-xs uppercase tracking-wider hover:bg-[var(--color-surface)]"
+        >
+          Ver archivo audiovisual
+        </a>
+        <a
+          href="/#catalogo"
+          data-i18n="origen.jumpCatalog"
+          class="pill-tactile px-5 py-3 rounded-xl bg-white/10 border border-[var(--color-gold-roast)]/40 text-[var(--color-surface)] font-bold text-xs uppercase tracking-wider hover:bg-white/20"
+        >
+          Ir al catálogo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-Act Editorial Narrative -->
+  <section class="bg-[#e8d9c4] bg-topo-subtle py-12 sm:py-16 px-4 sm:px-5 border-b border-[var(--color-sand)]">
+    <div class="relative z-10 max-w-6xl mx-auto space-y-8">
+      <div class="max-w-2xl space-y-2">
+        <span data-i18n="origen.actsEyebrow" class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--color-amber-roast)]">
+          Tres principios de nuestra historia
+        </span>
+        <h2 data-i18n="origen.actsTitle" class="font-display text-3xl sm:text-4xl font-black text-[var(--color-ink)]">
+          Menos ruido, más oficio
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <article class="card-tactile reveal-up rounded-3xl bg-[var(--color-surface)] border border-[#cbb69a] p-6 sm:p-7 space-y-3">
+          <span data-i18n="origen.act1.code" class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--color-amber-roast)]">
+            01 · La Cordillera
+          </span>
+          <h3 data-i18n="origen.act1.title" class="font-display text-2xl font-bold text-[var(--color-ink)]">
+            Montañas de trabajo preciso
+          </h3>
+          <p data-i18n="origen.act1.body" class="text-sm text-[#4e4036] leading-relaxed">
+            En las laderas del norte del Tolima, el café crece entre bruma, altura y suelo fértil. Cada cosecha depende de saber leer la maduración exacta, lavar con limpieza y secar sin afán.
+          </p>
+        </article>
+
+        <article class="card-tactile reveal-up rounded-3xl bg-[var(--color-surface)] border border-[#cbb69a] p-6 sm:p-7 space-y-3">
+          <span data-i18n="origen.act2.code" class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--color-amber-roast)]">
+            02 · Respeto, nunca pesar
+          </span>
+          <h3 data-i18n="origen.act2.title" class="font-display text-2xl font-bold text-[var(--color-ink)]">
+            Reconocimiento de par a par
+          </h3>
+          <p data-i18n="origen.act2.body" class="text-sm text-[#4e4036] leading-relaxed">
+            No contamos el trabajo del campo para despertar lástima ni para dramatizar una bolsa. Honramos el oficio, la disciplina y la autonomía de las personas trabajadoras que producen cada lote.
+          </p>
+        </article>
+
+        <article class="card-tactile reveal-up rounded-3xl bg-[var(--color-surface)] border border-[#cbb69a] p-6 sm:p-7 space-y-3">
+          <span data-i18n="origen.act3.code" class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--color-amber-roast)]">
+            03 · 430 Nombres
+          </span>
+          <h3 data-i18n="origen.act3.title" class="font-display text-2xl font-bold text-[var(--color-ink)]">
+            Un mismo criterio de calma
+          </h3>
+          <p data-i18n="origen.act3.body" class="text-sm text-[#4e4036] leading-relaxed">
+            En Mariquita se iteraron 430 nombres hasta encontrar Coloquial: tranquilidad, calma y hablar con naturalidad. Esa raíz inspira esta tienda independiente: directa, clara y fresca sin exagerar.
+          </p>
+        </article>
+      </div>
+
+      <blockquote class="rounded-3xl bg-[var(--color-surface)] border-l-4 border-[var(--color-amber-roast)] p-6 sm:p-8 shadow-sm">
+        <p data-i18n="origen.quote" class="font-display text-xl sm:text-2xl md:text-3xl font-semibold text-[var(--color-ink)] leading-snug italic">
+          "Contar el café con dignidad significa mostrar destreza y orgullo, nunca tristeza."
+        </p>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- Dedicated Audiovisual Archive -->
+  <section id="videos" class="bg-gradient-to-b from-[#2b1d14] via-[#342317] to-[#261910] bg-topo-light text-[var(--color-surface)] py-12 sm:py-16 px-4 sm:px-5 border-b border-[var(--color-gold-roast)]/25">
+    <div class="relative z-10 max-w-6xl mx-auto space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div class="space-y-2 max-w-2xl">
+          <span data-i18n="origen.media.eyebrow" class="text-xs font-extrabold uppercase tracking-[0.22em] text-[var(--color-gold-roast)]">
+            Archivo Audiovisual
+          </span>
+          <h2 data-i18n="origen.media.title" class="font-display text-3xl sm:text-5xl font-black text-[var(--color-surface)]">
+            Videos y Crónicas
+          </h2>
+          <p data-i18n="origen.media.sub" class="text-sm sm:text-base text-[#e8d8c3] leading-relaxed">
+            Piezas breves grabadas con luz natural y sonido ambiente real. Sin guiones forzados ni música melodramática.
+          </p>
+        </div>
+        <span data-i18n="origen.media.status" class="inline-flex items-center self-start md:self-auto px-3.5 py-1.5 rounded-full bg-white/10 border border-[var(--color-gold-roast)]/35 text-[11px] font-bold uppercase tracking-wider text-[#f5eadb]">
+          Serie piloto · En rodaje
+        </span>
+      </div>
+
+      <!-- Featured Film Card -->
+      <article class="card-tactile reveal-up group rounded-3xl overflow-hidden bg-[var(--color-surface)] text-[var(--color-ink)] border border-[var(--color-gold-roast)]/35 grid grid-cols-1 lg:grid-cols-12">
+        <button
+          type="button"
+          data-open-chapter={featuredChapter.id}
+          class="lg:col-span-7 relative aspect-video lg:aspect-auto lg:min-h-[340px] overflow-hidden bg-[#1f150e] text-left cursor-pointer"
+        >
+          <img
+            src={featuredChapter.poster}
+            alt={featuredChapter.location}
+            class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
+          <div class="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-black/65 text-white text-[10px] font-extrabold uppercase tracking-wider">
+              {featuredChapter.code} · {featuredChapter.duration}
+            </span>
+            <span data-i18n={featuredChapter.tagKey} class="px-3 py-1 rounded-full bg-[var(--color-gold-roast)] text-[var(--color-ink)] text-[10px] font-extrabold uppercase tracking-wider">
+              Origen
+            </span>
+          </div>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <span class="w-16 h-16 rounded-full bg-[var(--color-surface)]/95 text-[var(--color-ink)] flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform duration-300">
+              <svg viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 ml-0.5" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
+          </div>
+        </button>
+
+        <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <p class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--color-amber-roast)]">
+              {featuredChapter.location}
+            </p>
+            <h3 data-i18n={featuredChapter.titleKey} class="font-display text-2xl sm:text-3xl font-black text-[var(--color-ink)] leading-tight">
+              El Oficio de la Montaña
+            </h3>
+            <p data-i18n={featuredChapter.summaryKey} class="text-sm text-[#4e4036] leading-relaxed">
+              Recolección selectiva y criterio agrícola en la cordillera del Tolima, filmado con respeto hacia quienes trabajan la tierra como profesionales.
+            </p>
+          </div>
+          <div class="pt-4 border-t border-[var(--color-sand)] flex items-center justify-between gap-3">
+            <span data-i18n="origen.media.filming" class="text-xs font-semibold text-[#6b5b4e]">
+              En producción
+            </span>
+            <button
+              type="button"
+              data-open-chapter={featuredChapter.id}
+              data-i18n="origen.media.previewBtn"
+              class="cta-shimmer px-4 py-2.5 rounded-xl bg-[var(--color-ink)] text-[var(--color-cream)] hover:bg-[var(--color-amber-roast)] text-xs font-extrabold uppercase tracking-wider cursor-pointer"
+            >
+              Ver sinopsis
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Companion 3 Chapters -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {companionChapters.map((chapter) => (
+          <article class="card-tactile reveal-up group rounded-2xl overflow-hidden bg-[var(--color-surface)] text-[var(--color-ink)] border border-[var(--color-gold-roast)]/30 flex flex-col justify-between">
+            <button
+              type="button"
+              data-open-chapter={chapter.id}
+              class="relative aspect-video overflow-hidden bg-[#1f150e] text-left cursor-pointer w-full"
+            >
+              <img
+                src={chapter.poster}
+                alt={chapter.location}
+                loading="lazy"
+                class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
+              <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-black/65 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                  {chapter.code} · {chapter.duration}
+                </span>
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span class="w-11 h-11 rounded-full bg-[var(--color-surface)]/92 text-[var(--color-ink)] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                  <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 ml-0.5" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </span>
+              </div>
+            </button>
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div class="space-y-1.5">
+                <p class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--color-amber-roast)]">
+                  <span data-i18n={chapter.tagKey}>Identidad</span> · {chapter.location}
+                </p>
+                <h3 data-i18n={chapter.titleKey} class="font-display text-xl font-bold text-[var(--color-ink)] leading-snug">
+                  430 Nombres
+                </h3>
+                <p data-i18n={chapter.summaryKey} class="text-xs text-[#4e4036] leading-relaxed">
+                  Sinopsis editorial del capítulo.
+                </p>
+              </div>
+              <button
+                type="button"
+                data-open-chapter={chapter.id}
+                class="self-start text-xs font-extrabold uppercase tracking-wider text-[var(--color-amber-roast)] hover:text-[var(--color-ink)] cursor-pointer"
+              >
+                <span data-i18n="origen.media.previewBtn">Ver sinopsis</span> →
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing CTA -->
+  <section class="bg-[#dfd0bc] bg-topo-subtle py-12 px-4 sm:px-5">
+    <div class="relative z-10 max-w-4xl mx-auto rounded-3xl bg-[var(--color-surface)] border border-[#cbb69a] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+      <div class="space-y-1">
+        <h2 data-i18n="origen.cta.title" class="font-display text-2xl sm:text-3xl font-black text-[var(--color-ink)]">
+          Conoce los lotes disponibles
+        </h2>
+        <p data-i18n="origen.cta.sub" class="text-sm text-[#4e4036]">
+          Tueste semanal bajo pedido para Colombia (COP) y exportación simplificada por courier.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5 shrink-0">
+        <a href="/#catalogo" data-i18n="origen.jumpCatalog" class="cta-shimmer px-5 py-3 rounded-xl bg-[var(--color-ink)] text-[var(--color-cream)] hover:bg-[var(--color-amber-roast)] font-extrabold text-xs uppercase tracking-wider">
+          Ir al catálogo
+        </a>
+        <a href="/exportacion" data-i18n="nav.export" class="pill-tactile px-4 py-3 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] text-[var(--color-ink)] font-bold text-xs uppercase tracking-wider">
+          Exportación
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Accessible Video / Editorial Preview Modal -->
+  <div id="story-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="story-modal-title">
+    <div id="story-modal-scrim" class="absolute inset-0 bg-black/75 backdrop-blur-xs"></div>
+    <div class="relative z-10 w-full max-w-3xl rounded-3xl overflow-hidden bg-[#2b1d14] text-[var(--color-surface)] border border-[var(--color-gold-roast)]/40 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10">
+        <div class="min-w-0">
+          <p id="story-modal-meta" class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--color-gold-roast)] truncate"></p>
+          <h3 id="story-modal-title" class="font-display text-xl sm:text-2xl font-bold truncate"></h3>
+        </div>
+        <button
+          type="button"
+          id="story-modal-close"
+          data-i18n="origen.media.closeBtn"
+          class="px-3 py-1.5 rounded-lg border border-white/20 text-xs font-bold text-[var(--color-surface)] hover:bg-white/10 cursor-pointer shrink-0"
+        >
+          Cerrar
+        </button>
+      </div>
+      <div id="story-modal-body" class="bg-[#1f150e]"></div>
+    </div>
+  </div>
+
+  <script>
+    import '../scripts/origen';
+  </script>
+</BaseLayout>

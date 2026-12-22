@@ -5,6 +5,7 @@ export const GET: APIRoute = ({ site }) => {
   const baseUrl = (site?.toString() || 'https://e-commerce-gabriel.vercel.app').replace(/\/$/, '');
   const paths = [
     '/',
+    '/origen',
     '/exportacion',
     '/suscripciones',
     '/privacidad',
