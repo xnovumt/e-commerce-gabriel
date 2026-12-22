@@ -29,8 +29,12 @@ const defaultVariant = product.variants[0];
       </a>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <!-- Left: Traceability & Profile -->
+        <!-- Left: Photo + Traceability & Profile -->
         <div class="lg:col-span-7 space-y-5">
+          <div class="rounded-3xl overflow-hidden aspect-[16/10] border border-[var(--color-sand)] bg-[var(--color-espresso)] shadow-md">
+            <img src={product.image} alt={product.imageAlt} class="w-full h-full object-cover" />
+          </div>
+
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-3 py-1 rounded-full bg-[var(--color-sand)] text-[var(--color-amber-roast)] text-xs font-extrabold uppercase tracking-wider">
               {product.origin} · {product.altitude}

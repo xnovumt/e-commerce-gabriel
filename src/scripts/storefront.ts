@@ -45,7 +45,9 @@ function updatePricesOnCards(): void {
   document.querySelectorAll<HTMLElement>('[data-price-display]').forEach((el) => {
     const cop = Number(el.dataset.cop || 0);
     const usd = Number(el.dataset.usd || 0);
-    el.textContent = formatMoney(region === 'CO' ? cop : usd, currency);
+    const prefix = el.textContent?.startsWith('Desde ') ? 'Desde ' : '';
+    const suffix = el.textContent?.includes('·') ? ` · ${el.textContent.split('·')[1].trim()}` : '';
+    el.textContent = `${prefix}${formatMoney(region === 'CO' ? cop : usd, currency)}${suffix}`;
   });
 }
 
@@ -62,6 +64,8 @@ function updateMarketButtons(): void {
 
 function renderCart(): void {
   const badge = document.getElementById('cart-badge');
+  const mobileCount = document.getElementById('mobile-cart-count');
+  const mobileTotal = document.getElementById('mobile-cart-total');
   const marketLabel = document.getElementById('cart-market-label');
   const itemsEl = document.getElementById('cart-items');
   const alertsEl = document.getElementById('cart-alerts');
@@ -74,6 +78,9 @@ function renderCart(): void {
   const summary = calculateCartSummary(cart, region);
 
   if (badge) badge.textContent = String(summary.itemCount);
+  if (mobileCount) mobileCount.textContent = String(summary.itemCount);
+  if (mobileTotal) mobileTotal.textContent = formatMoney(summary.total, summary.currency);
+
   if (marketLabel) {
     marketLabel.textContent =
       region === 'CO'
@@ -105,9 +112,9 @@ function renderCart(): void {
                 <p class="text-sm font-extrabold text-[var(--color-amber-roast)] mt-0.5">${formatMoney(unit * line.qty, summary.currency)}</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" data-dec-idx="${index}" class="w-7 h-7 rounded-lg border border-[var(--color-sand)] font-bold">-</button>
+                <button type="button" data-dec-idx="${index}" class="w-8 h-8 rounded-lg border border-[var(--color-sand)] font-bold">-</button>
                 <span class="w-6 text-center text-sm font-bold tabular-nums">${line.qty}</span>
-                <button type="button" data-inc-idx="${index}" class="w-7 h-7 rounded-lg border border-[var(--color-sand)] font-bold">+</button>
+                <button type="button" data-inc-idx="${index}" class="w-8 h-8 rounded-lg border border-[var(--color-sand)] font-bold">+</button>
               </div>
             </div>
           `;
@@ -148,7 +155,7 @@ function toggleDrawer(open: boolean): void {
   overlay.classList.toggle('hidden', !open);
 }
 
-// Event wiring
+// Market toggle
 document.querySelectorAll<HTMLButtonElement>('[data-market-btn]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const next = btn.dataset.marketBtn as MarketRegion | undefined;
@@ -160,6 +167,75 @@ document.querySelectorAll<HTMLButtonElement>('[data-market-btn]').forEach((btn) 
   });
 });
 
+// Roast filter chips
+document.querySelectorAll<HTMLButtonElement>('[data-roast-filter]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const selected = btn.dataset.roastFilter || 'all';
+    document.querySelectorAll<HTMLButtonElement>('[data-roast-filter]').forEach((b) => {
+      const active = b.dataset.roastFilter === selected;
+      b.className = active
+        ? 'shrink-0 px-4 py-2 rounded-full text-xs font-extrabold bg-[var(--color-ink)] text-white'
+        : 'shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white border border-[var(--color-sand)] text-[var(--color-ink)]';
+    });
+    document.querySelectorAll<HTMLElement>('[data-product-card]').forEach((card) => {
+      const roast = card.dataset.roast || '';
+      const show = selected === 'all' || roast === selected;
+      card.classList.toggle('hidden', !show);
+    });
+  });
+});
+
+// Weight pills
+document.querySelectorAll<HTMLButtonElement>('[data-weight-pill]').forEach((pill) => {
+  pill.addEventListener('click', () => {
+    const productId = pill.dataset.weightPill;
+    if (!productId) return;
+
+    document.querySelectorAll<HTMLButtonElement>(`[data-weight-pill="${productId}"]`).forEach((p) => {
+      const active = p === pill;
+      p.className = active
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-[var(--color-ink)] text-white'
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-[var(--color-sand)] text-[var(--color-ink)] hover:border-[var(--color-amber-roast)]';
+    });
+
+    const addBtn = document.querySelector<HTMLButtonElement>(`[data-add-product="${productId}"]`);
+    if (addBtn) {
+      addBtn.dataset.grams = pill.dataset.grams;
+      addBtn.dataset.label = pill.dataset.label;
+      addBtn.dataset.cop = pill.dataset.cop;
+      addBtn.dataset.usd = pill.dataset.usd;
+    }
+
+    const priceEl = document.querySelector<HTMLElement>(`[data-price-display="${productId}"]`);
+    if (priceEl) {
+      priceEl.dataset.cop = pill.dataset.cop || '0';
+      priceEl.dataset.usd = pill.dataset.usd || '0';
+      updatePricesOnCards();
+    }
+  });
+});
+
+// Grind pills
+document.querySelectorAll<HTMLButtonElement>('[data-grind-pill]').forEach((pill) => {
+  pill.addEventListener('click', () => {
+    const productId = pill.dataset.grindPill;
+    if (!productId) return;
+
+    document.querySelectorAll<HTMLButtonElement>(`[data-grind-pill="${productId}"]`).forEach((p) => {
+      const active = p === pill;
+      p.className = active
+        ? 'px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-[var(--color-amber-roast)] text-white'
+        : 'px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-white border border-[var(--color-sand)] text-[#3a2b20] hover:border-[var(--color-amber-roast)]';
+    });
+
+    const addBtn = document.querySelector<HTMLButtonElement>(`[data-add-product="${productId}"]`);
+    if (addBtn) {
+      addBtn.dataset.grind = pill.dataset.grind;
+    }
+  });
+});
+
+// Fallback select support (e.g. detail page)
 document.querySelectorAll<HTMLSelectElement>('[data-weight-select]').forEach((sel) => {
   sel.addEventListener('change', () => {
     const productId = sel.dataset.weightSelect;
@@ -174,21 +250,25 @@ document.querySelectorAll<HTMLSelectElement>('[data-weight-select]').forEach((se
   });
 });
 
+// Add to cart
 document.querySelectorAll<HTMLButtonElement>('[data-add-product]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const productId = btn.dataset.addProduct || '';
     const name = btn.dataset.name || '';
     const maxStockKg = Number(btn.dataset.stock || 0);
+
+    // Support both pill data attributes and select fallback
     const weightSel = document.querySelector<HTMLSelectElement>(`[data-weight-select="${productId}"]`);
     const grindSel = document.querySelector<HTMLSelectElement>(`[data-grind-select="${productId}"]`);
     const opt = weightSel?.selectedOptions[0];
-    if (!productId || !opt) return;
 
-    const weightGrams = Number(opt.dataset.grams || 250) as WeightGrams;
-    const weightLabel = opt.dataset.label || '250 g';
-    const unitPriceCOP = Number(opt.dataset.cop || 0);
-    const unitPriceUSD = Number(opt.dataset.usd || 0);
-    const grind = (grindSel?.value || 'Grano entero') as GrindOption;
+    const weightGrams = Number(btn.dataset.grams || opt?.dataset.grams || 250) as WeightGrams;
+    const weightLabel = btn.dataset.label || opt?.dataset.label || '250 g';
+    const unitPriceCOP = Number(btn.dataset.cop || opt?.dataset.cop || 0);
+    const unitPriceUSD = Number(btn.dataset.usd || opt?.dataset.usd || 0);
+    const grind = (btn.dataset.grind || grindSel?.value || 'Grano entero') as GrindOption;
+
+    if (!productId || unitPriceCOP <= 0) return;
 
     const existing = cart.find(
       (c) => c.productId === productId && c.weightLabel === weightLabel && c.grind === grind
@@ -235,6 +315,7 @@ document.getElementById('cart-items')?.addEventListener('click', (e) => {
 });
 
 document.getElementById('open-cart-btn')?.addEventListener('click', () => toggleDrawer(true));
+document.getElementById('mobile-cart-btn')?.addEventListener('click', () => toggleDrawer(true));
 document.getElementById('close-cart-btn')?.addEventListener('click', () => toggleDrawer(false));
 document.getElementById('cart-scrim')?.addEventListener('click', () => toggleDrawer(false));
 

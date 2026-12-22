@@ -9,6 +9,12 @@ export interface WeightVariant {
   priceUSD: number;
 }
 
+export interface FlavorProfile {
+  acidity: number; // 1-5
+  body: number;    // 1-5
+  sweetness: number; // 1-5
+}
+
 export interface CoffeeProduct {
   id: string;
   slug: string;
@@ -21,6 +27,9 @@ export interface CoffeeProduct {
   roast: RoastLevel;
   notes: string[];
   description: string;
+  image: string;
+  imageAlt: string;
+  profile: FlavorProfile;
   stockKg: number;
   badge?: string;
   variants: WeightVariant[];
@@ -33,7 +42,6 @@ export const GRIND_OPTIONS: GrindOption[] = [
   'V60 / AeroPress'
 ];
 
-// Precios de referencia (COP para envío nacional, USD para exportación).
 export const COFFEE_CATALOG: CoffeeProduct[] = [
   {
     id: 'fresno-altura',
@@ -47,7 +55,10 @@ export const COFFEE_CATALOG: CoffeeProduct[] = [
     roast: 'Medio',
     notes: ['Panela', 'Mandarina', 'Cacao dulce'],
     description:
-      'Lote seleccionado de caficultores del norte del Tolima. Tostado en pequeños baches y empacado con válvula desgasificadora para preservar su aroma nacional e internacionalmente.',
+      'Lote seleccionado de caficultores de altura en el norte del Tolima. Tostado en pequeños baches y empacado con válvula desgasificadora para preservar su aroma nacional e internacionalmente.',
+    image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1000&q=80',
+    imageAlt: 'Taza de café de especialidad y granos tostados de altura',
+    profile: { acidity: 4, body: 3, sweetness: 5 },
     stockKg: 42,
     badge: 'Más vendido',
     variants: [
@@ -69,6 +80,9 @@ export const COFFEE_CATALOG: CoffeeProduct[] = [
     notes: ['Jazmín', 'Frutos rojos', 'Miel'],
     description:
       'Microlote de producción acotada para métodos filtrados (V60, Chemex, AeroPress). Acidez brillante y posgusto prolongado.',
+    image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=80',
+    imageAlt: 'Extracción artesanal de café de especialidad en método filtrado',
+    profile: { acidity: 5, body: 3, sweetness: 4 },
     stockKg: 14,
     badge: 'Microlote',
     variants: [
@@ -82,7 +96,7 @@ export const COFFEE_CATALOG: CoffeeProduct[] = [
     slug: 'reserva-espresso-casa',
     name: 'Reserva Espresso · Cuerpo & Caramelo',
     subtitle: 'Diseñado para espresso, moka italiana y bebidas con leche',
-    origin: 'Fresno & Líbano, Tolima',
+    origin: 'Líbano & Norte del Tolima',
     altitude: '1.550 – 1.700 msnm',
     process: 'Lavado',
     variety: 'Colombia & Tabi',
@@ -90,6 +104,9 @@ export const COFFEE_CATALOG: CoffeeProduct[] = [
     notes: ['Caramelo', 'Chocolate oscuro', 'Avellana'],
     description:
       'Extracción densa y crema persistente. Ideal tanto para máquinas domésticas como para cafeterías y restaurantes.',
+    image: 'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=1000&q=80',
+    imageAlt: 'Espresso recién extraído con crema densa y notas de caramelo',
+    profile: { acidity: 2, body: 5, sweetness: 4 },
     stockKg: 65,
     variants: [
       { weightGrams: 250, label: '250 g', priceCOP: 30000, priceUSD: 13 },
@@ -110,6 +127,9 @@ export const COFFEE_CATALOG: CoffeeProduct[] = [
     notes: ['Panela', 'Frutos rojos', 'Cacao'],
     description:
       'Incluye nuestras tres referencias principales en bolsas individuales de 250 g con válvula unidireccional.',
+    image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=1000&q=80',
+    imageAlt: 'Granos de café colombiano tostados listos para empacar',
+    profile: { acidity: 4, body: 4, sweetness: 5 },
     stockKg: 21,
     badge: 'Regalo / Export',
     variants: [
