@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { COFFEE_CATALOG } from '../src/data/products';
 import {
   FNC_SIMPLIFIED_EXPORT_MAX_KG,
   buildOrderSummaryText,
@@ -76,5 +77,19 @@ describe('commerce domain logic', () => {
     expect(text).toContain('Exportación');
     expect(text).toContain('Peso total: 1 kg');
     expect(text).toContain('$72.00 USD');
+  });
+
+  it('has valid catalog entries with unique slugs and positive pricing/stock', () => {
+    const slugs = new Set<string>();
+    for (const product of COFFEE_CATALOG) {
+      expect(slugs.has(product.slug)).toBe(false);
+      slugs.add(product.slug);
+      expect(product.stockKg).toBeGreaterThan(0);
+      expect(product.variants.length).toBeGreaterThan(0);
+      for (const variant of product.variants) {
+        expect(variant.priceCOP).toBeGreaterThan(0);
+        expect(variant.priceUSD).toBeGreaterThan(0);
+      }
+    }
   });
 });

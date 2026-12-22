@@ -106,7 +106,9 @@ import { formatMoney } from '../lib/commerce';
 
                 <div>
                   <h3 class="font-display text-2xl sm:text-3xl font-bold text-[var(--color-ink)] leading-tight">
-                    {product.name}
+                    <a href={`/cafe/${product.slug}`} class="hover:text-[var(--color-amber-roast)] transition-colors">
+                      {product.name}
+                    </a>
                   </h3>
                   <p class="text-xs font-semibold text-[#6b5b4e] mt-1">
                     {product.subtitle} · Proceso {product.process} · Tueste {product.roast}
