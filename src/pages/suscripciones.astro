@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Suscripciones y Mayoristas B2B · Origen Tolima"
+  description="Planes recurrentes para hogar y suministro al por mayor de café de especialidad del Tolima para cafeterías y compradores internacionales."
+>
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
+    <div class="max-w-2xl">
+      <p class="text-[11px] uppercase tracking-[0.22em] font-semibold text-[var(--color-amber-roast)]">
+        Recurrencia y Mayoristas
+      </p>
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-[var(--color-ink)] mt-1">
+        Suscripciones y Suministro B2B
+      </h1>
+      <p class="text-sm text-[var(--color-mocha)] mt-3 leading-relaxed">
+        Tueste fresco programado cada 15 o 30 días para tu casa, oficina, cafetería o restaurante, y lotes de exportación desde el norte del Tolima.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="p-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-sand)]">
+        <p class="text-xs font-bold uppercase tracking-wider text-[var(--color-amber-roast)]">Hogar · Quincenal</p>
+        <h2 class="font-serif text-xl font-bold text-[var(--color-ink)] mt-1">1 kg al mes (2 × 500 g)</h2>
+        <p class="text-xs text-[var(--color-mocha)] mt-2 leading-relaxed">
+          Ideal para consumo diario en métodos filtrados o espresso. 10% de descuento frente a compra unitaria.
+        </p>
+      </div>
+      <div class="p-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-sand)]">
+        <p class="text-xs font-bold uppercase tracking-wider text-[var(--color-amber-roast)]">Oficinas & Cafés</p>
+        <h2 class="font-serif text-xl font-bold text-[var(--color-ink)] mt-1">5 kg – 25 kg / mes</h2>
+        <p class="text-xs text-[var(--color-mocha)] mt-2 leading-relaxed">
+          Molienda o grano entero bajo curva personalizada de tueste y despacho programado en Colombia.
+        </p>
+      </div>
+      <div class="p-5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-sand)]">
+        <p class="text-xs font-bold uppercase tracking-wider text-[var(--color-amber-roast)]">B2B Exportación</p>
+        <h2 class="font-serif text-xl font-bold text-[var(--color-ink)] mt-1">Hasta 50.4 kg FNC / lote</h2>
+        <p class="text-xs text-[var(--color-mocha)] mt-2 leading-relaxed">
+          Envíos recurrentes vía DHL/FedEx con certificado de origen, ficha técnica y factura comercial de exportación.
+        </p>
+      </div>
+    </div>
+
+    <form id="b2b-form" class="bg-[var(--color-surface)] border border-[var(--color-sand)] rounded-2xl p-6 space-y-4">
+      <h2 class="font-serif text-2xl font-bold text-[var(--color-ink)]">Solicitar cotización o plan</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <input name="businessName" type="text" required placeholder="Nombre de cafetería, empresa o tuyo *" class="px-3.5 py-2.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] text-sm" />
+        <input name="contactName" type="text" required placeholder="Persona de contacto *" class="px-3.5 py-2.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] text-sm" />
+        <input name="email" type="email" required placeholder="Correo electrónico *" class="px-3.5 py-2.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] text-sm" />
+        <input name="phone" type="tel" required placeholder="WhatsApp / Teléfono *" class="px-3.5 py-2.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] text-sm" />
+        <input name="country" type="text" required value="Colombia" placeholder="País de destino *" class="px-3.5 py-2.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] text-sm" />
+        <input name="monthlyKg" type="number" min="1" step="1" value="10" required placeholder="Kg estimados por mes *" class="px-3.5 py-2.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] text-sm" />
+      </div>
+      <select name="frequency" class="w-full sm:w-64 px-3.5 py-2.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] text-sm">
+        <option value="quincenal">Entrega quincenal</option>
+        <option value="mensual" selected>Entrega mensual</option>
+        <option value="lote-exportacion">Lote de exportación FNC</option>
+      </select>
+      <textarea name="notes" rows="2" placeholder="Perfil de tueste o notas adicionales..." class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] text-sm"></textarea>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="submit" class="px-6 py-3 rounded-full bg-[var(--color-ink)] text-[var(--color-cream)] text-sm font-semibold hover:bg-[var(--color-amber-roast)] transition cursor-pointer">
+          Enviar solicitud por WhatsApp
+        </button>
+        <span id="b2b-feedback" class="text-xs text-[var(--color-mocha)]"></span>
+      </div>
+    </form>
+  </section>
+
+  <script>
+    import { buildWholesaleInquiryEmail } from '../lib/email';
+
+    const form = document.getElementById('b2b-form') as HTMLFormElement | null;
+    const feedback = document.getElementById('b2b-feedback');
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const email = buildWholesaleInquiryEmail({
+        businessName: String(fd.get('businessName') || ''),
+        contactName: String(fd.get('contactName') || ''),
+        email: String(fd.get('email') || ''),
+        phone: String(fd.get('phone') || ''),
+        country: String(fd.get('country') || 'Colombia'),
+        monthlyKg: Number(fd.get('monthlyKg') || 10),
+        frequency: String(fd.get('frequency') || 'mensual') as 'quincenal' | 'mensual' | 'lote-exportacion',
+        notes: String(fd.get('notes') || '')
+      });
+      if (feedback) {
+        feedback.textContent = `Solicitud preparada (${email.subject}). Abriendo WhatsApp...`;
+      }
+      window.open(
+        `https://wa.me/573118332970?text=${encodeURIComponent(`${email.subject}\n\n${email.text}`)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+    });
+  </script>
+</BaseLayout>

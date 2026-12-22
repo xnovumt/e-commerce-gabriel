@@ -97,11 +97,17 @@ import '../styles/global.css';
         <div class="md:col-span-5 flex flex-wrap md:justify-end gap-2.5 text-xs font-semibold">
           <a href="/#catalogo" class="px-4 py-2.5 rounded-xl bg-[var(--color-mocha)]/50 border border-[var(--color-gold-roast)]/25 hover:bg-[var(--color-gold-roast)] hover:text-[var(--color-ink)] transition-colors">Catálogo</a>
           <a href="/exportacion" class="px-4 py-2.5 rounded-xl bg-[var(--color-mocha)]/50 border border-[var(--color-gold-roast)]/25 hover:bg-[var(--color-gold-roast)] hover:text-[var(--color-ink)] transition-colors">Guía de Exportación</a>
+          <a href="/suscripciones" class="px-4 py-2.5 rounded-xl bg-[var(--color-mocha)]/50 border border-[var(--color-gold-roast)]/25 hover:bg-[var(--color-gold-roast)] hover:text-[var(--color-ink)] transition-colors">Suscripciones &amp; B2B</a>
+          <a href="/admin" class="px-4 py-2.5 rounded-xl bg-[var(--color-mocha)]/50 border border-[var(--color-gold-roast)]/25 hover:bg-[var(--color-gold-roast)] hover:text-[var(--color-ink)] transition-colors">Panel Admin</a>
         </div>
       </div>
       <div class="border-t border-[var(--color-mocha)]/40 py-4 px-5 text-xs text-[#d6c3ac]">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-2">
-          <span>&copy; {new Date().getFullYear()} Origen Tolima · Venta Nacional &amp; Exportación</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <span>&copy; {new Date().getFullYear()} Origen Tolima · Venta Nacional &amp; Exportación</span>
+            <a href="/privacidad" class="underline hover:text-[var(--color-surface)]">Privacidad (Ley 1581)</a>
+            <a href="/terminos" class="underline hover:text-[var(--color-surface)]">Términos y Retracto</a>
+          </div>
           <span>Hecho by <strong class="text-[var(--color-gold-roast)]">xnovum</strong></span>
         </div>
       </div>

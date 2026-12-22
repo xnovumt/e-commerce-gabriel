@@ -6,10 +6,12 @@ import {
   type CartLine,
   type MarketRegion
 } from '../lib/commerce';
+import { buildOrderConfirmationEmail } from '../lib/email';
+import { createOrderFromCheckout, ORDERS_STORAGE_KEY, type OrderRecord } from '../lib/orders';
+import { createPaymentIntent } from '../lib/payments';
 
 const STORAGE_KEY = 'origen_tolima_cart_v1';
 const MARKET_KEY = 'origen_tolima_market_v1';
-const ORDERS_KEY = 'origen_tolima_orders_v1';
 
 function getRegion(): MarketRegion {
   const saved = localStorage.getItem(MARKET_KEY);
@@ -98,7 +100,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-market-btn]').forEach((btn) 
 });
 
 const form = document.getElementById('checkout-form') as HTMLFormElement | null;
-form?.addEventListener('submit', (e) => {
+form?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const region = getRegion();
   const cart = getCart();
@@ -135,20 +137,21 @@ form?.addEventListener('submit', (e) => {
   errorsEl?.classList.add('hidden');
   const orderRef = generateOrderReference();
   const summary = calculateCartSummary(cart, region);
+  const paymentIntent = await createPaymentIntent({
+    reference: orderRef,
+    amount: summary.total,
+    region,
+    customerEmail: input.email,
+    preferredGateway: input.paymentMethod
+  });
+  const order = createOrderFromCheckout(orderRef, input, cart, paymentIntent.mode);
+  const confirmationEmail = buildOrderConfirmationEmail(order);
 
-  // Persist locally so /admin (next step) can inspect created orders until DB/payment webhook is wired.
   try {
-    const existingRaw = localStorage.getItem(ORDERS_KEY);
-    const existing = existingRaw ? (JSON.parse(existingRaw) as unknown[]) : [];
-    existing.unshift({
-      reference: orderRef,
-      createdAt: new Date().toISOString(),
-      status: 'pending_payment',
-      customer: input,
-      items: cart,
-      summary
-    });
-    localStorage.setItem(ORDERS_KEY, JSON.stringify(existing));
+    const existingRaw = localStorage.getItem(ORDERS_STORAGE_KEY);
+    const existing = existingRaw ? (JSON.parse(existingRaw) as OrderRecord[]) : [];
+    existing.unshift(order);
+    localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(existing));
   } catch {
     // ignore storage errors
   }
@@ -160,7 +163,7 @@ form?.addEventListener('submit', (e) => {
   const receiptDetail = document.getElementById('receipt-detail');
   if (receiptRef) receiptRef.textContent = `Orden ${orderRef}`;
   if (receiptDetail) {
-    receiptDetail.textContent = `Total: ${formatMoney(summary.total, summary.currency)} ${summary.currency} · Método: ${input.paymentMethod.toUpperCase()}. Lista para conectar redirección real de pago.`;
+    receiptDetail.textContent = `Total: ${formatMoney(summary.total, summary.currency)} ${summary.currency} · Pasarela: ${paymentIntent.gateway.toUpperCase()} (${paymentIntent.mode}) · Correo preparado para ${confirmationEmail.to}.`;
   }
   receipt?.classList.remove('hidden');
 });

@@ -3,7 +3,14 @@ import { COFFEE_CATALOG } from '../data/products';
 
 export const GET: APIRoute = ({ site }) => {
   const baseUrl = (site?.toString() || 'https://e-commerce-gabriel.vercel.app').replace(/\/$/, '');
-  const paths = ['/', '/exportacion', ...COFFEE_CATALOG.map((p) => `/cafe/${p.slug}`)];
+  const paths = [
+    '/',
+    '/exportacion',
+    '/suscripciones',
+    '/privacidad',
+    '/terminos',
+    ...COFFEE_CATALOG.map((p) => `/cafe/${p.slug}`)
+  ];
 
   const urls = paths
     .map((path) => `  <url><loc>${baseUrl}${path}</loc></url>`)
