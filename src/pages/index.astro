@@ -13,13 +13,13 @@ const heroVariant = heroProduct.variants[0];
     <div class="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12">
       <!-- Left: Brand & Value -->
       <div class="lg:col-span-6 min-w-0 px-4 sm:px-5 py-8 sm:py-16 lg:py-20 flex flex-col justify-center space-y-4 sm:space-y-5 z-10">
-        <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.18em] sm:tracking-[0.26em] text-[var(--color-gold-roast)]">
+        <span data-i18n="hero.eyebrow" class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.18em] sm:tracking-[0.26em] text-[var(--color-gold-roast)]">
           Fresca y atemporal · Tueste de Origen
         </span>
         <h1 class="font-display text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[0.95] text-[var(--color-surface)] drop-shadow-sm">
           Origen Tolima
         </h1>
-        <p class="text-sm sm:text-base text-[#f0e3d1] max-w-lg leading-relaxed">
+        <p data-i18n-html="hero.subtitleHtml" class="text-sm sm:text-base text-[#f0e3d1] max-w-lg leading-relaxed">
           Granos de altura tostados bajo pedido. Compra directa en <strong>Colombia (COP)</strong> o exportación por courier hasta <strong>50.4 kg (USD / EUR / BTC)</strong>.
         </p>
 
@@ -27,12 +27,13 @@ const heroVariant = heroProduct.variants[0];
         <div class="rounded-2xl bg-[var(--color-surface)]/95 backdrop-blur-sm border border-[var(--color-sand)] p-3.5 sm:p-4 shadow-md flex items-center justify-between gap-2.5 sm:gap-3 min-w-0">
           <div class="min-w-0 flex-1">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--color-amber-roast)] block truncate">
-              Lote estrella · {heroProduct.origin}
+              <span data-i18n="hero.starLot">Lote estrella</span> · {heroProduct.origin}
             </span>
             <p class="font-display font-bold text-base sm:text-lg text-[var(--color-ink)] truncate">{heroProduct.name}</p>
             <p
               class="text-xs sm:text-sm font-extrabold text-[var(--color-amber-roast)] tabular-nums truncate"
               data-price-display={heroProduct.id}
+              data-price-prefix="from"
               data-cop={heroVariant.priceCOP}
               data-usd={heroVariant.priceUSD}
             >
@@ -41,6 +42,7 @@ const heroVariant = heroProduct.variants[0];
           </div>
           <a
             href="#catalogo"
+            data-i18n="hero.buy"
             class="shrink-0 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[var(--color-amber-roast)] text-[var(--color-surface)] font-extrabold text-[11px] sm:text-xs uppercase tracking-wider hover:bg-[var(--color-ink)] transition-colors"
           >
             Comprar
@@ -50,12 +52,14 @@ const heroVariant = heroProduct.variants[0];
         <div class="flex flex-wrap gap-2.5 sm:gap-3 pt-1">
           <a
             href="#catalogo"
+            data-i18n="hero.explore"
             class="cta-shimmer px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-[var(--color-gold-roast)] text-[var(--color-ink)] font-extrabold text-[11px] sm:text-xs uppercase tracking-wider hover:bg-[var(--color-surface)]"
           >
             Explorar Lotes
           </a>
           <a
             href="/exportacion"
+            data-i18n="hero.export"
             class="pill-tactile px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-[var(--color-mocha)]/45 border border-[var(--color-gold-roast)]/35 text-[var(--color-surface)] font-bold text-[11px] sm:text-xs uppercase tracking-wider hover:border-[var(--color-gold-roast)]"
           >
             Exportación
@@ -83,49 +87,49 @@ const heroVariant = heroProduct.variants[0];
       <div class="card-tactile reveal-up rounded-3xl overflow-hidden bg-gradient-to-br from-[#3b281a] via-[#4a3525] to-[#5b402c] text-[var(--color-surface)] border border-[var(--color-gold-roast)]/35 p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div class="lg:col-span-7 min-w-0 space-y-4">
           <div class="space-y-1">
-            <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.22em] text-[var(--color-gold-roast)]">
+            <span data-i18n="quiz.eyebrow" class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.22em] text-[var(--color-gold-roast)]">
               Tueste semanal bajo pedido · Recomendador rápido
             </span>
-            <h2 class="font-display text-2xl sm:text-3xl font-black leading-tight">
+            <h2 data-i18n="quiz.title" class="font-display text-2xl sm:text-3xl font-black leading-tight">
               Encuentra tu grano en 2 toques
             </h2>
           </div>
 
           <div class="space-y-2">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-[#e8d8c3]">
+            <p data-i18n="quiz.step1" class="text-[11px] font-bold uppercase tracking-wider text-[#e8d8c3]">
               1. ¿Cómo lo preparas?
             </p>
             <div class="flex flex-wrap gap-2" role="group" aria-label="Método de preparación">
-              <button type="button" data-quiz-brew="filtrado" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[var(--color-gold-roast)] text-[var(--color-ink)] cursor-pointer">
+              <button type="button" data-quiz-brew="filtrado" data-i18n="quiz.brew.filtrado" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[var(--color-gold-roast)] text-[var(--color-ink)] cursor-pointer">
                 Filtrado (V60/AeroPress)
               </button>
-              <button type="button" data-quiz-brew="espresso" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer">
+              <button type="button" data-quiz-brew="espresso" data-i18n="quiz.brew.espresso" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer">
                 Espresso / Moka
               </button>
-              <button type="button" data-quiz-brew="prensa" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer">
+              <button type="button" data-quiz-brew="prensa" data-i18n="quiz.brew.prensa" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer">
                 Prensa Francesa
               </button>
-              <button type="button" data-quiz-brew="regalo" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer">
+              <button type="button" data-quiz-brew="regalo" data-i18n="quiz.brew.regalo" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer">
                 Para Regalar
               </button>
             </div>
           </div>
 
           <div class="space-y-2">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-[#e8d8c3]">
+            <p data-i18n="quiz.step2" class="text-[11px] font-bold uppercase tracking-wider text-[#e8d8c3]">
               2. ¿Qué perfil prefieres?
             </p>
             <div class="flex flex-wrap gap-2" role="group" aria-label="Perfil de sabor">
-              <button type="button" data-quiz-taste="dulce" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[var(--color-gold-roast)] text-[var(--color-ink)] cursor-pointer">
+              <button type="button" data-quiz-taste="dulce" data-i18n="quiz.taste.dulce" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[var(--color-gold-roast)] text-[var(--color-ink)] cursor-pointer">
                 Dulce y balanceado
               </button>
-              <button type="button" data-quiz-taste="frutal" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer">
+              <button type="button" data-quiz-taste="frutal" data-i18n="quiz.taste.frutal" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer">
                 Frutal y floral
               </button>
-              <button type="button" data-quiz-taste="intenso" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer">
+              <button type="button" data-quiz-taste="intenso" data-i18n="quiz.taste.intenso" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer">
                 Intenso y chocolate
               </button>
-              <button type="button" data-quiz-taste="descubrir" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer">
+              <button type="button" data-quiz-taste="descubrir" data-i18n="quiz.taste.descubrir" class="pill-tactile px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 border border-white/15 text-[#f5eadb] cursor-pointer">
                 Probar los 3
               </button>
             </div>
@@ -134,7 +138,7 @@ const heroVariant = heroProduct.variants[0];
 
         <div id="quiz-result" class="lg:col-span-5 min-w-0 rounded-2xl bg-[var(--color-surface)] text-[var(--color-ink)] border border-[var(--color-gold-roast)]/50 p-5 space-y-3 shadow-md">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--color-amber-roast)]">
+            <span data-i18n="quiz.resultLabel" class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--color-amber-roast)]">
               Tu lote ideal
             </span>
             <span id="quiz-grind-badge" class="px-2.5 py-0.5 rounded-full bg-[var(--color-cream)] border border-[var(--color-sand)] text-[10px] font-bold text-[var(--color-ink)]">
@@ -157,6 +161,7 @@ const heroVariant = heroProduct.variants[0];
             <button
               type="button"
               id="quiz-add-btn"
+              data-i18n="quiz.addBtn"
               class="cta-shimmer px-4 py-2.5 rounded-xl bg-[var(--color-ink)] text-[var(--color-cream)] hover:bg-[var(--color-amber-roast)] font-extrabold text-xs uppercase tracking-wider cursor-pointer"
             >
               Añadir a tu taza
@@ -167,26 +172,26 @@ const heroVariant = heroProduct.variants[0];
 
       <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
-          <span class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--color-amber-roast)]">
+          <span data-i18n="catalog.eyebrow" class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--color-amber-roast)]">
             Catálogo en Grano &amp; Molido
           </span>
-          <h2 class="font-display text-3xl sm:text-5xl font-black text-[var(--color-ink)] mt-1">
+          <h2 data-i18n="catalog.title" class="font-display text-3xl sm:text-5xl font-black text-[var(--color-ink)] mt-1">
             Cosechas Seleccionadas
           </h2>
         </div>
 
         <!-- Horizontal Mobile Swipe Filter Chips -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" role="group" aria-label="Filtrar por tueste">
-          <button type="button" data-roast-filter="all" class="pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-extrabold bg-[var(--color-ink)] text-white cursor-pointer">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" role="group" data-i18n-aria="catalog.filterAria" aria-label="Filtrar por tueste">
+          <button type="button" data-roast-filter="all" data-i18n="catalog.filterAll" class="pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-extrabold bg-[var(--color-ink)] text-white cursor-pointer">
             Todos
           </button>
-          <button type="button" data-roast-filter="Claro" class="pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] cursor-pointer">
+          <button type="button" data-roast-filter="Claro" data-i18n="catalog.filterLight" class="pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] cursor-pointer">
             Tueste Claro
           </button>
-          <button type="button" data-roast-filter="Medio" class="pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] cursor-pointer">
+          <button type="button" data-roast-filter="Medio" data-i18n="catalog.filterMedium" class="pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] cursor-pointer">
             Tueste Medio
           </button>
-          <button type="button" data-roast-filter="Medio-Alto" class="pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] cursor-pointer">
+          <button type="button" data-roast-filter="Medio-Alto" data-i18n="catalog.filterMedDark" class="pill-tactile shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] cursor-pointer">
             Medio-Alto
           </button>
         </div>
@@ -228,17 +233,17 @@ const heroVariant = heroProduct.variants[0];
                   <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
                   <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
                     <span class="px-3 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-[10px] font-extrabold uppercase tracking-wider">
-                      {batchCode} · {product.altitude}
+                      <span data-i18n="catalog.batch">LOTE</span> 0{index + 1} · {product.altitude}
                     </span>
                     {product.badge && (
-                      <span class="px-3 py-1 rounded-full bg-[var(--color-gold-roast)] text-[var(--color-ink)] text-[10px] font-extrabold uppercase tracking-wider">
+                      <span data-i18n={`badge.${product.badge}`} class="px-3 py-1 rounded-full bg-[var(--color-gold-roast)] text-[var(--color-ink)] text-[10px] font-extrabold uppercase tracking-wider">
                         {product.badge}
                       </span>
                     )}
                   </div>
                   <div class="absolute bottom-3.5 left-4 right-4 text-white">
                     <p class="text-[11px] font-bold uppercase tracking-widest text-[var(--color-gold-roast)]">
-                      {product.origin} · {product.process}
+                      {product.origin} · <span data-i18n={`product.${product.id}.process`}>{product.process}</span>
                     </p>
                     <h3 class="font-display text-2xl sm:text-3xl font-black leading-tight">
                       {product.name}
@@ -248,14 +253,14 @@ const heroVariant = heroProduct.variants[0];
 
                 {!isWide && (
                   <div class="p-5 sm:p-6 space-y-4">
-                    <p class="text-sm text-[#3a2b20] leading-relaxed">
+                    <p data-i18n={`product.${product.id}.desc`} class="text-sm text-[#3a2b20] leading-relaxed">
                       {product.description}
                     </p>
 
                     <!-- Tasting Notes + Sensory Bars -->
                     <div class="flex flex-wrap gap-1.5">
                       {product.notes.map((note) => (
-                        <span class="px-2.5 py-1 rounded-lg bg-[var(--color-cream)] border border-[var(--color-sand)] text-xs font-semibold text-[var(--color-ink)]">
+                        <span data-i18n={`note.${note}`} class="px-2.5 py-1 rounded-lg bg-[var(--color-cream)] border border-[var(--color-sand)] text-xs font-semibold text-[var(--color-ink)]">
                           {note}
                         </span>
                       ))}
@@ -263,19 +268,19 @@ const heroVariant = heroProduct.variants[0];
 
                     <div class="grid grid-cols-3 gap-2 pt-1 text-[11px] text-[#6b5b4e]">
                       <div>
-                        <span class="block font-bold uppercase text-[9px]">Acidez</span>
+                        <span data-i18n="catalog.acidity" class="block font-bold uppercase text-[9px]">Acidez</span>
                         <div class="mt-1 h-1.5 rounded-full bg-[var(--color-warm-gray)] overflow-hidden">
                           <div class="h-full bg-[var(--color-amber-roast)]" style={`width: ${product.profile.acidity * 20}%`}></div>
                         </div>
                       </div>
                       <div>
-                        <span class="block font-bold uppercase text-[9px]">Cuerpo</span>
+                        <span data-i18n="catalog.body" class="block font-bold uppercase text-[9px]">Cuerpo</span>
                         <div class="mt-1 h-1.5 rounded-full bg-[var(--color-warm-gray)] overflow-hidden">
                           <div class="h-full bg-[var(--color-amber-roast)]" style={`width: ${product.profile.body * 20}%`}></div>
                         </div>
                       </div>
                       <div>
-                        <span class="block font-bold uppercase text-[9px]">Dulzor</span>
+                        <span data-i18n="catalog.sweetness" class="block font-bold uppercase text-[9px]">Dulzor</span>
                         <div class="mt-1 h-1.5 rounded-full bg-[var(--color-warm-gray)] overflow-hidden">
                           <div class="h-full bg-[var(--color-amber-roast)]" style={`width: ${product.profile.sweetness * 20}%`}></div>
                         </div>
@@ -293,31 +298,31 @@ const heroVariant = heroProduct.variants[0];
               >
                 {isWide && (
                   <div class="space-y-4">
-                    <p class="text-sm text-[#3a2b20] leading-relaxed">
+                    <p data-i18n={`product.${product.id}.desc`} class="text-sm text-[#3a2b20] leading-relaxed">
                       {product.description}
                     </p>
                     <div class="flex flex-wrap gap-1.5">
                       {product.notes.map((note) => (
-                        <span class="px-2.5 py-1 rounded-lg bg-[var(--color-surface)] border border-[var(--color-sand)] text-xs font-semibold text-[var(--color-ink)]">
+                        <span data-i18n={`note.${note}`} class="px-2.5 py-1 rounded-lg bg-[var(--color-surface)] border border-[var(--color-sand)] text-xs font-semibold text-[var(--color-ink)]">
                           {note}
                         </span>
                       ))}
                     </div>
                     <div class="grid grid-cols-3 gap-2 pt-1 text-[11px] text-[#6b5b4e]">
                       <div>
-                        <span class="block font-bold uppercase text-[9px]">Acidez</span>
+                        <span data-i18n="catalog.acidity" class="block font-bold uppercase text-[9px]">Acidez</span>
                         <div class="mt-1 h-1.5 rounded-full bg-[var(--color-sand)] overflow-hidden">
                           <div class="h-full bg-[var(--color-amber-roast)]" style={`width: ${product.profile.acidity * 20}%`}></div>
                         </div>
                       </div>
                       <div>
-                        <span class="block font-bold uppercase text-[9px]">Cuerpo</span>
+                        <span data-i18n="catalog.body" class="block font-bold uppercase text-[9px]">Cuerpo</span>
                         <div class="mt-1 h-1.5 rounded-full bg-[var(--color-sand)] overflow-hidden">
                           <div class="h-full bg-[var(--color-amber-roast)]" style={`width: ${product.profile.body * 20}%`}></div>
                         </div>
                       </div>
                       <div>
-                        <span class="block font-bold uppercase text-[9px]">Dulzor</span>
+                        <span data-i18n="catalog.sweetness" class="block font-bold uppercase text-[9px]">Dulzor</span>
                         <div class="mt-1 h-1.5 rounded-full bg-[var(--color-sand)] overflow-hidden">
                           <div class="h-full bg-[var(--color-amber-roast)]" style={`width: ${product.profile.sweetness * 20}%`}></div>
                         </div>
@@ -329,7 +334,7 @@ const heroVariant = heroProduct.variants[0];
                 <div class="space-y-4">
                   <!-- Weight Pills -->
                   <div class="space-y-1.5">
-                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6b5b4e]">
+                    <span data-i18n="catalog.weight" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6b5b4e]">
                       Presentación
                     </span>
                     <div class="flex flex-wrap gap-2" data-weight-group={product.id}>
@@ -353,7 +358,7 @@ const heroVariant = heroProduct.variants[0];
 
                   <!-- Grind Pills -->
                   <div class="space-y-1.5">
-                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6b5b4e]">
+                    <span data-i18n="catalog.grind" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6b5b4e]">
                       Molienda
                     </span>
                     <div class="flex flex-wrap gap-1.5" data-grind-group={product.id}>
@@ -362,6 +367,7 @@ const heroVariant = heroProduct.variants[0];
                           type="button"
                           data-grind-pill={product.id}
                           data-grind={g}
+                          data-i18n={g === 'Grano entero' ? 'grind.whole' : g === 'Prensa Francesa' ? 'grind.frenchPress' : g === 'Espresso' ? 'grind.espresso' : 'grind.v60'}
                           class={gIdx === 0
                             ? 'pill-tactile px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-[var(--color-amber-roast)] text-white cursor-pointer'
                             : 'pill-tactile px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[var(--color-surface)] border border-[var(--color-sand)] text-[#3a2b20] hover:border-[var(--color-amber-roast)] cursor-pointer'}
@@ -376,7 +382,7 @@ const heroVariant = heroProduct.variants[0];
                   <div class="pt-2 flex items-center justify-between gap-3">
                     <div>
                       <span class="block text-[10px] uppercase tracking-widest text-[#6b5b4e] font-bold">
-                        Stock: {product.stockKg} kg
+                        <span data-i18n="catalog.stock">Stock:</span> {product.stockKg} kg
                       </span>
                       <span
                         class="font-display text-3xl font-black text-[var(--color-amber-roast)] tabular-nums leading-none"
@@ -398,6 +404,7 @@ const heroVariant = heroProduct.variants[0];
                       data-cop={defaultVariant.priceCOP}
                       data-usd={defaultVariant.priceUSD}
                       data-grind={GRIND_OPTIONS[0]}
+                      data-i18n="catalog.add"
                       class="cta-shimmer px-5 py-3.5 rounded-xl bg-[var(--color-ink)] text-[var(--color-cream)] hover:bg-[var(--color-amber-roast)] font-extrabold text-xs uppercase tracking-wider cursor-pointer"
                     >
                       + Añadir
@@ -416,19 +423,19 @@ const heroVariant = heroProduct.variants[0];
   <section class="py-12 px-5 bg-[var(--color-surface)] border-t border-[var(--color-sand)]">
     <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-left">
       <div class="card-tactile reveal-up p-6 rounded-2xl bg-[var(--color-cream)] border border-[var(--color-sand)] space-y-1.5 overflow-hidden">
-        <span class="text-xs font-extrabold uppercase tracking-widest text-[var(--color-amber-roast)]">01 · Frescura</span>
-        <h3 class="font-display text-2xl font-bold text-[var(--color-ink)]">Tueste bajo pedido</h3>
-        <p class="text-xs text-[#4e4036] leading-relaxed">Empacado en bolsa con válvula desgasificadora sin almacenamiento prolongado.</p>
+        <span data-i18n="strip.01.eyebrow" class="text-xs font-extrabold uppercase tracking-widest text-[var(--color-amber-roast)]">01 · Frescura</span>
+        <h3 data-i18n="strip.01.title" class="font-display text-2xl font-bold text-[var(--color-ink)]">Tueste bajo pedido</h3>
+        <p data-i18n="strip.01.desc" class="text-xs text-[#4e4036] leading-relaxed">Empacado en bolsa con válvula desgasificadora sin almacenamiento prolongado.</p>
       </div>
       <div class="card-tactile reveal-up p-6 rounded-2xl bg-[var(--color-cream)] border border-[var(--color-sand)] space-y-1.5 overflow-hidden">
-        <span class="text-xs font-extrabold uppercase tracking-widest text-[var(--color-amber-roast)]">02 · Colombia</span>
-        <h3 class="font-display text-2xl font-bold text-[var(--color-ink)]">Envío nacional</h3>
-        <p class="text-xs text-[#4e4036] leading-relaxed">Despacho a todo el país y envío gratis desde $140.000 COP.</p>
+        <span data-i18n="strip.02.eyebrow" class="text-xs font-extrabold uppercase tracking-widest text-[var(--color-amber-roast)]">02 · Colombia</span>
+        <h3 data-i18n="strip.02.title" class="font-display text-2xl font-bold text-[var(--color-ink)]">Envío nacional</h3>
+        <p data-i18n="strip.02.desc" class="text-xs text-[#4e4036] leading-relaxed">Despacho a todo el país y envío gratis desde $140.000 COP.</p>
       </div>
       <div class="card-tactile reveal-up p-6 rounded-2xl bg-[var(--color-cream)] border border-[var(--color-sand)] space-y-1.5 overflow-hidden">
-        <span class="text-xs font-extrabold uppercase tracking-widest text-[var(--color-amber-roast)]">03 · Mundo</span>
-        <h3 class="font-display text-2xl font-bold text-[var(--color-ink)]">Exportación FNC</h3>
-        <p class="text-xs text-[#4e4036] leading-relaxed">Modalidad simplificada por courier autorizado hasta 50.4 kg por guía.</p>
+        <span data-i18n="strip.03.eyebrow" class="text-xs font-extrabold uppercase tracking-widest text-[var(--color-amber-roast)]">03 · Mundo</span>
+        <h3 data-i18n="strip.03.title" class="font-display text-2xl font-bold text-[var(--color-ink)]">Exportación FNC</h3>
+        <p data-i18n="strip.03.desc" class="text-xs text-[#4e4036] leading-relaxed">Modalidad simplificada por courier autorizado hasta 50.4 kg por guía.</p>
       </div>
     </div>
   </section>

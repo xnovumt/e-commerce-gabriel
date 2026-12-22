@@ -1,9 +1,9 @@
 import { COFFEE_CATALOG } from '../data/products';
 import { formatMoney } from '../lib/commerce';
+import { getActiveLanguage, t } from '../lib/i18n';
 import {
   canTransitionOrderStatus,
   computeRemainingStockKg,
-  ORDER_STATUS_LABELS,
   ORDERS_STORAGE_KEY,
   STOCK_OVERRIDES_STORAGE_KEY,
   transitionOrderStatus,
@@ -42,6 +42,7 @@ function saveStockOverrides(overrides: StockOverrides): void {
 }
 
 function renderAdmin(): void {
+  const lang = getActiveLanguage();
   const orders = loadOrders();
   const overrides = loadStockOverrides();
   const remaining = computeRemainingStockKg(COFFEE_CATALOG, orders, overrides);
@@ -54,11 +55,11 @@ function renderAdmin(): void {
       .reduce((acc, o) => acc + (o.totalKg || 0), 0);
     statsEl.innerHTML = `
       <div class="px-3.5 py-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-sand)]">
-        <span class="text-[var(--color-mocha)]">Órdenes activas:</span>
+        <span class="text-[var(--color-mocha)]">${t(lang, 'adm.activeOrders')}</span>
         <strong class="ml-1 text-[var(--color-ink)]">${activeOrders}</strong>
       </div>
       <div class="px-3.5 py-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-sand)]">
-        <span class="text-[var(--color-mocha)]">Kg comprometidos:</span>
+        <span class="text-[var(--color-mocha)]">${t(lang, 'adm.committedKg')}</span>
         <strong class="ml-1 text-[var(--color-ink)]">${totalKg.toFixed(2)} kg</strong>
       </div>
     `;
@@ -72,9 +73,9 @@ function renderAdmin(): void {
       return `
         <div class="p-4 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)]">
           <p class="text-xs font-bold text-[var(--color-ink)] line-clamp-1">${p.name}</p>
-          <p class="text-[11px] text-[var(--color-mocha)] mt-1">Disponible real: <strong>${remKg} kg</strong></p>
+          <p class="text-[11px] text-[var(--color-mocha)] mt-1">${t(lang, 'adm.realAvailable')} <strong>${remKg} kg</strong></p>
           <label class="block text-[11px] text-[var(--color-mocha)] mt-3">
-            Stock base (kg):
+            ${t(lang, 'adm.baseStock')}
             <div class="mt-1 flex gap-2">
               <input
                 type="number"
@@ -89,7 +90,7 @@ function renderAdmin(): void {
                 data-stock-save="${p.id}"
                 class="px-3 py-1.5 rounded-lg bg-[var(--color-ink)] text-[var(--color-cream)] text-xs font-semibold hover:bg-[var(--color-amber-roast)] cursor-pointer"
               >
-                Guardar
+                ${t(lang, 'adm.save')}
               </button>
             </div>
           </label>
@@ -115,8 +116,7 @@ function renderAdmin(): void {
   const ordersList = document.getElementById('admin-orders-list');
   if (ordersList) {
     if (orders.length === 0) {
-      ordersList.innerHTML =
-        '<p class="text-sm text-[var(--color-mocha)] py-6 text-center">Aún no hay pedidos registrados en este navegador. Completa un pedido en <a href="/checkout" class="underline text-[var(--color-amber-roast)]">/checkout</a> para verlo aquí.</p>';
+      ordersList.innerHTML = `<p class="text-sm text-[var(--color-mocha)] py-6 text-center">${t(lang, 'adm.emptyOrders')}</p>`;
       return;
     }
 
@@ -135,7 +135,7 @@ function renderAdmin(): void {
           .filter((s) => s === order.status || canTransitionOrderStatus(order.status, s))
           .map(
             (s) =>
-              `<option value="${s}" ${s === order.status ? 'selected' : ''}>${ORDER_STATUS_LABELS[s]}</option>`
+              `<option value="${s}" ${s === order.status ? 'selected' : ''}>${t(lang, `status.${s}`)}</option>`
           )
           .join('');
 
@@ -145,9 +145,9 @@ function renderAdmin(): void {
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-mono text-xs font-bold text-[var(--color-ink)]">${order.reference}</span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[var(--color-surface)] border border-[var(--color-sand)]">
-                  ${order.region === 'CO' ? 'Colombia · COP' : 'Exportación · USD'}
+                  ${order.region === 'CO' ? t(lang, 'adm.marketCO') : t(lang, 'adm.marketINTL')}
                 </span>
-                <span class="text-xs text-[var(--color-mocha)]">${new Date(order.createdAt).toLocaleString('es-CO')}</span>
+                <span class="text-xs text-[var(--color-mocha)]">${new Date(order.createdAt).toLocaleString(lang === 'en' ? 'en-US' : 'es-CO')}</span>
               </div>
               <p class="text-sm font-semibold text-[var(--color-ink)]">
                 ${order.customer.fullName} · ${order.customer.city} (${order.customer.phone})
@@ -217,4 +217,10 @@ document.getElementById('admin-login-form')?.addEventListener('submit', (e) => {
 
 document.getElementById('admin-refresh-btn')?.addEventListener('click', () => {
   renderAdmin();
+});
+
+window.addEventListener('ot:lang-change', () => {
+  if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
+    renderAdmin();
+  }
 });

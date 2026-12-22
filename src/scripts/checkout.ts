@@ -16,6 +16,7 @@ import {
   type MarketRegion
 } from '../lib/commerce';
 import { buildOrderConfirmationEmail } from '../lib/email';
+import { getActiveLanguage, t, translateGrind } from '../lib/i18n';
 import {
   createOrderFromCheckout,
   ORDERS_STORAGE_KEY,
@@ -71,7 +72,7 @@ function updateBtcCountdown(): void {
     const badge = document.getElementById('btc-status-badge');
     if (badge && activeBtcInvoice.status === 'pending') {
       activeBtcInvoice.status = 'expired';
-      badge.textContent = 'Factura expirada';
+      badge.textContent = t(getActiveLanguage(), 'btc.statusExpired');
       badge.className = 'px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-400/40 text-red-200 font-bold';
     }
     return;
@@ -133,15 +134,19 @@ async function showBtcPanel(invoice: BtcInvoice, orderRef: string): Promise<void
   const badge = document.getElementById('btc-status-badge');
   const simBtn = document.getElementById('btc-simulate-paid-btn') as HTMLButtonElement | null;
 
-  if (titleEl) titleEl.textContent = `Orden ${orderRef}`;
+  const lang = getActiveLanguage();
+  if (titleEl) titleEl.textContent = t(lang, 'co.receiptOrder', { ref: orderRef });
   if (amtEl) amtEl.textContent = `₿${invoice.amountBtc.toFixed(8)}`;
   if (satsEl) satsEl.textContent = formatSats(invoice.amountSats);
   if (rateEl) {
-    const label = invoice.rateSource === 'live' ? 'en vivo' : 'referencia';
-    rateEl.textContent = `Tasa BTC/USD ${label}: $${Math.round(invoice.btcUsdRate).toLocaleString('en-US')} (bloqueada 15 min)`;
+    const sourceLabel = invoice.rateSource === 'live' ? t(lang, 'btc.rateLive') : t(lang, 'btc.rateFallback');
+    rateEl.textContent = t(lang, 'btc.rateNote', {
+      source: sourceLabel,
+      rate: Math.round(invoice.btcUsdRate).toLocaleString('en-US')
+    });
   }
   if (badge) {
-    badge.textContent = 'Esperando pago';
+    badge.textContent = t(lang, 'btc.statusPending');
     badge.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold';
   }
   if (simBtn) {
@@ -157,6 +162,7 @@ async function showBtcPanel(invoice: BtcInvoice, orderRef: string): Promise<void
 }
 
 function syncCheckoutView(): void {
+  const lang = getActiveLanguage();
   const region = getRegion();
   const currency = getCurrency(region);
   const cart = getCart();
@@ -174,8 +180,8 @@ function syncCheckoutView(): void {
   if (subtitle) {
     subtitle.textContent =
       region === 'CO'
-        ? `Despacho Nacional (Colombia · ${summary.currency}) · Wompi / BTC`
-        : `Exportación Simplificada FNC (Internacional · ${summary.currency}) · DHL / FedEx`;
+        ? t(lang, 'co.subtitleCO', { currency: summary.currency })
+        : t(lang, 'co.subtitleINTL', { currency: summary.currency });
   }
 
   fieldsCo?.classList.toggle('hidden', region !== 'CO');
@@ -184,39 +190,40 @@ function syncCheckoutView(): void {
   if (paymentBox) {
     const btcChecked = currency === 'BTC' ? 'checked' : '';
     const defaultChecked = currency === 'BTC' ? '' : 'checked';
+    const intlCur = summary.currency === 'EUR' ? 'EUR' : 'USD';
     paymentBox.innerHTML =
       region === 'CO'
         ? `<label class="p-3.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-amber-roast)] flex items-center gap-2 cursor-pointer">
              <input type="radio" name="paymentMethod" value="wompi" ${defaultChecked} />
-             <span>Wompi (Nequi, PSE, Tarjeta COP)</span>
+             <span>${t(lang, 'co.payWompi')}</span>
            </label>
            <label class="p-3.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] flex items-center gap-2 cursor-pointer">
              <input type="radio" name="paymentMethod" value="btc" ${btcChecked} />
-             <span>Bitcoin / Lightning (BTC)</span>
+             <span>${t(lang, 'co.payBtc')}</span>
            </label>`
         : `<label class="p-3.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-amber-roast)] flex items-center gap-2 cursor-pointer">
              <input type="radio" name="paymentMethod" value="stripe" ${defaultChecked} />
-             <span>Tarjeta Internacional (Stripe ${summary.currency === 'EUR' ? 'EUR' : 'USD'})</span>
+             <span>${t(lang, 'co.payStripe', { currency: intlCur })}</span>
            </label>
            <label class="p-3.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] flex items-center gap-2 cursor-pointer">
              <input type="radio" name="paymentMethod" value="paypal" />
-             <span>PayPal (${summary.currency === 'EUR' ? 'EUR' : 'USD'})</span>
+             <span>${t(lang, 'co.payPayPal', { currency: intlCur })}</span>
            </label>
            <label class="p-3.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] flex items-center gap-2 cursor-pointer">
              <input type="radio" name="paymentMethod" value="btc" ${btcChecked} />
-             <span>Bitcoin / Lightning (BTC)</span>
+             <span>${t(lang, 'co.payBtc')}</span>
            </label>`;
   }
 
   if (itemsEl) {
     itemsEl.innerHTML =
       cart.length === 0
-        ? '<p class="text-xs text-[var(--color-mocha)]">Tu taza de pedido está vacía.</p>'
+        ? `<p class="text-xs text-[var(--color-mocha)]">${t(lang, 'co.emptyCart')}</p>`
         : cart
             .map((line) => {
               const unit = convertFromPrices(line.unitPriceCOP, line.unitPriceUSD, summary.currency);
               return `<div class="flex justify-between gap-2">
-                <span>${line.qty}x ${line.name} (${line.weightLabel}, ${line.grind})</span>
+                <span>${line.qty}x ${line.name} (${line.weightLabel}, ${translateGrind(line.grind, lang)})</span>
                 <span class="font-bold tabular-nums">${formatMoney(unit * line.qty, summary.currency)}</span>
               </div>`;
             })
@@ -227,7 +234,7 @@ function syncCheckoutView(): void {
   if (shippingEl) {
     shippingEl.textContent =
       summary.shipping === 0 && summary.subtotal > 0
-        ? 'Gratis'
+        ? t(lang, 'cart.free')
         : formatMoney(summary.shipping, summary.currency);
   }
   if (totalEl) totalEl.textContent = formatMoney(summary.total, summary.currency);
@@ -310,9 +317,16 @@ form?.addEventListener('submit', async (e) => {
   const receiptDetail = document.getElementById('receipt-detail');
   const btcPanel = document.getElementById('btc-payment-panel');
 
-  if (receiptRef) receiptRef.textContent = `Orden ${orderRef}`;
+  const lang = getActiveLanguage();
+  if (receiptRef) receiptRef.textContent = t(lang, 'co.receiptOrder', { ref: orderRef });
   if (receiptDetail) {
-    receiptDetail.textContent = `Total: ${formatMoney(summary.total, summary.currency)} ${summary.currency} · Pasarela: ${paymentIntent.gateway.toUpperCase()} (${paymentIntent.mode}) · Correo preparado para ${confirmationEmail.to}.`;
+    receiptDetail.textContent = t(lang, 'co.receiptDetail', {
+      total: formatMoney(summary.total, summary.currency),
+      currency: summary.currency,
+      gateway: paymentIntent.gateway.toUpperCase(),
+      mode: paymentIntent.mode,
+      email: confirmationEmail.to
+    });
   }
 
   if (input.paymentMethod === 'btc' && paymentIntent.btcInvoice) {
@@ -340,9 +354,9 @@ document.getElementById('btc-copy-btn')?.addEventListener('click', () => {
   const btn = document.getElementById('btc-copy-btn');
   navigator.clipboard?.writeText(payload).then(() => {
     if (!btn) return;
-    btn.textContent = '¡Copiado!';
+    btn.textContent = t(getActiveLanguage(), 'btc.copied');
     setTimeout(() => {
-      btn.textContent = 'Copiar';
+      btn.textContent = t(getActiveLanguage(), 'btc.copy');
     }, 2000);
   });
 });
@@ -370,16 +384,25 @@ document.getElementById('btc-simulate-paid-btn')?.addEventListener('click', () =
   const receipt = document.getElementById('order-receipt');
   const receiptDetail = document.getElementById('receipt-detail');
 
+  const lang = getActiveLanguage();
   if (badge) {
-    badge.textContent = 'Pago BTC confirmado';
+    badge.textContent = t(lang, 'btc.statusConfirmed');
     badge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold';
   }
-  if (countdown) countdown.textContent = 'PAGADO';
+  if (countdown) countdown.textContent = t(lang, 'btc.paidTag');
   simBtn?.classList.add('hidden');
   if (receiptDetail) {
-    receiptDetail.textContent = `Pago Bitcoin (Sandbox) confirmado: ₿${activeBtcInvoice.amountBtc.toFixed(8)} (${formatSats(activeBtcInvoice.amountSats)}). La orden ${activeBtcOrderRef} ya aparece como PAGADO en /admin.`;
+    receiptDetail.textContent = t(lang, 'co.receiptBtcSettled', {
+      btc: activeBtcInvoice.amountBtc.toFixed(8),
+      sats: formatSats(activeBtcInvoice.amountSats),
+      ref: activeBtcOrderRef
+    });
   }
   receipt?.classList.remove('hidden');
+});
+
+window.addEventListener('ot:lang-change', () => {
+  syncCheckoutView();
 });
 
 document.getElementById('receipt-whatsapp-btn')?.addEventListener('click', () => {

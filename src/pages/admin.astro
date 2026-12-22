@@ -5,61 +5,65 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout
   title="Panel de Control · Origen Tolima"
   description="Gestión de pedidos, estados de tueste y stock en kg por lote para Origen Tolima."
+  pageTitleKey="title.admin"
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
       <div>
-        <p class="text-[11px] uppercase tracking-[0.22em] font-semibold text-[var(--color-amber-roast)]">
+        <p class="text-[11px] uppercase tracking-[0.22em] font-semibold text-[var(--color-amber-roast)]" data-i18n="adm.eyebrow">
           Operación Interna · Gabriel
         </p>
-        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-[var(--color-ink)] mt-1">
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-[var(--color-ink)] mt-1" data-i18n="adm.title">
           Panel de Pedidos e Inventario
         </h1>
-        <p class="text-sm text-[var(--color-mocha)] mt-2">
+        <p class="text-sm text-[var(--color-mocha)] mt-2" data-i18n="adm.subtitle">
           Visualiza órdenes nacionales e internacionales, cambia estados de tueste/despacho y ajusta el stock en kg.
         </p>
       </div>
       <div id="admin-stats" class="flex flex-wrap gap-3 text-xs"></div>
     </div>
 
-    <div id="admin-auth-box" class="bg-[var(--color-surface)] border border-[var(--color-sand)] rounded-2xl p-6 max-w-md">
-      <h2 class="font-serif text-xl font-bold text-[var(--color-ink)]">Acceso de Administrador</h2>
-      <p class="text-xs text-[var(--color-mocha)] mt-1">
+    <div id="admin-auth-box" class="card-tactile bg-[var(--color-surface)] border border-[var(--color-sand)] rounded-2xl p-6 max-w-md overflow-hidden">
+      <h2 class="font-serif text-xl font-bold text-[var(--color-ink)]" data-i18n="adm.authTitle">Acceso de Administrador</h2>
+      <p class="text-xs text-[var(--color-mocha)] mt-1" data-i18n-html="adm.authHint">
         Modo local/demo activo (clave por defecto: <code class="px-1.5 py-0.5 bg-[var(--color-cream)] rounded">tolima2026</code>). Listo para conectar Supabase Auth.
       </p>
       <form id="admin-login-form" class="mt-4 flex gap-2">
         <input
           id="admin-pin"
           type="password"
+          data-i18n-placeholder="adm.pinPh"
           placeholder="Clave de acceso"
           class="flex-1 px-3.5 py-2.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] text-sm"
           required
         />
         <button
           type="submit"
-          class="px-5 py-2.5 rounded-full bg-[var(--color-ink)] text-[var(--color-cream)] text-sm font-semibold hover:bg-[var(--color-amber-roast)] transition cursor-pointer"
+          data-i18n="adm.enter"
+          class="cta-shimmer px-5 py-2.5 rounded-full bg-[var(--color-ink)] text-[var(--color-cream)] text-sm font-semibold hover:bg-[var(--color-amber-roast)] transition cursor-pointer"
         >
           Entrar
         </button>
       </form>
-      <p id="admin-login-error" class="hidden text-xs text-red-700 mt-2">Clave incorrecta.</p>
+      <p id="admin-login-error" class="hidden text-xs text-red-700 mt-2" data-i18n="adm.wrongPin">Clave incorrecta.</p>
     </div>
 
     <div id="admin-panel" class="hidden space-y-8">
       <div class="bg-[var(--color-surface)] border border-[var(--color-sand)] rounded-2xl p-5 sm:p-6">
         <div class="flex items-center justify-between gap-4 mb-4">
-          <h2 class="font-serif text-xl font-bold text-[var(--color-ink)]">Inventario por Lote (kg)</h2>
-          <span class="text-[11px] uppercase tracking-wider text-[var(--color-mocha)]">Descuento automático por órdenes activas</span>
+          <h2 class="font-serif text-xl font-bold text-[var(--color-ink)]" data-i18n="adm.inventoryTitle">Inventario por Lote (kg)</h2>
+          <span class="text-[11px] uppercase tracking-wider text-[var(--color-mocha)]" data-i18n="adm.inventoryNote">Descuento automático por órdenes activas</span>
         </div>
         <div id="admin-inventory-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
       <div class="bg-[var(--color-surface)] border border-[var(--color-sand)] rounded-2xl p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="font-serif text-xl font-bold text-[var(--color-ink)]">Órdenes Recientes</h2>
+          <h2 class="font-serif text-xl font-bold text-[var(--color-ink)]" data-i18n="adm.ordersTitle">Órdenes Recientes</h2>
           <button
             id="admin-refresh-btn"
             type="button"
+            data-i18n="adm.refresh"
             class="px-4 py-1.5 rounded-full border border-[var(--color-sand)] text-xs font-semibold hover:bg-[var(--color-cream)] cursor-pointer"
           >
             Actualizar

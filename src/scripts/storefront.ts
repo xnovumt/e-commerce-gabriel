@@ -13,6 +13,14 @@ import {
   type TasteProfileChoice
 } from '../lib/commerce';
 import { COFFEE_CATALOG, type GrindOption, type WeightGrams } from '../data/products';
+import {
+  applyPageTranslations,
+  getActiveLanguage,
+  setActiveLanguage,
+  t,
+  translateGrind,
+  type LangCode
+} from '../lib/i18n';
 
 const STORAGE_KEY = 'origen_tolima_cart_v1';
 const MARKET_KEY = 'origen_tolima_market_v1';
@@ -53,10 +61,11 @@ function saveState(): void {
 }
 
 function updatePricesOnCards(): void {
+  const lang = getActiveLanguage();
   document.querySelectorAll<HTMLElement>('[data-price-display]').forEach((el) => {
     const cop = Number(el.dataset.cop || 0);
     const usd = Number(el.dataset.usd || 0);
-    const prefix = el.textContent?.startsWith('Desde ') ? 'Desde ' : '';
+    const prefix = el.dataset.pricePrefix === 'from' ? t(lang, 'hero.from') : '';
     const suffix = el.textContent?.includes('·') ? ` · ${el.textContent.split('·')[1].trim()}` : '';
     const converted = convertFromPrices(cop, usd, currency);
     el.textContent = `${prefix}${formatMoney(converted, currency)}${suffix}`;
@@ -91,6 +100,7 @@ function renderCart(): void {
   const checkoutBtn = document.getElementById('checkout-btn') as HTMLButtonElement | null;
   const checkoutNote = document.getElementById('checkout-note');
 
+  const lang = getActiveLanguage();
   const summary = calculateCartSummary(cart, region, currency);
 
   if (badge) badge.textContent = String(summary.itemCount);
@@ -100,22 +110,21 @@ function renderCart(): void {
   if (marketLabel) {
     marketLabel.textContent =
       region === 'CO'
-        ? `Envío Nacional · Colombia (${summary.currency})`
-        : `Exportación · Internacional (${summary.currency} · DHL / FedEx)`;
+        ? t(lang, 'cart.marketCO', { currency: summary.currency })
+        : t(lang, 'cart.marketINTL', { currency: summary.currency });
   }
   if (weightEl) weightEl.textContent = `${summary.totalKg} kg`;
   if (shippingEl) {
     shippingEl.textContent =
       summary.shipping === 0 && summary.subtotal > 0
-        ? 'Gratis'
+        ? t(lang, 'cart.free')
         : formatMoney(summary.shipping, summary.currency);
   }
   if (totalEl) totalEl.textContent = formatMoney(summary.total, summary.currency);
 
   if (itemsEl) {
     if (cart.length === 0) {
-      itemsEl.innerHTML =
-        '<p class="text-sm text-[#6b5b4e] text-center py-10">Tu pedido está vacío. Elige una presentación en el catálogo.</p>';
+      itemsEl.innerHTML = `<p class="text-sm text-[#6b5b4e] text-center py-10">${t(lang, 'cart.empty')}</p>`;
     } else {
       itemsEl.innerHTML = cart
         .map((line, index) => {
@@ -124,7 +133,7 @@ function renderCart(): void {
             <div class="p-3.5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-sand)] flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <p class="font-bold text-sm truncate">${line.name}</p>
-                <p class="text-xs text-[#6b5b4e]">${line.weightLabel} · ${line.grind}</p>
+                <p class="text-xs text-[#6b5b4e]">${line.weightLabel} · ${translateGrind(line.grind, lang)}</p>
                 <p class="text-sm font-extrabold text-[var(--color-amber-roast)] mt-0.5">${formatMoney(unit * line.qty, summary.currency)}</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -147,14 +156,16 @@ function renderCart(): void {
   if (progressText && progressBar) {
     if (progress.mode === 'free_shipping') {
       if (progress.unlocked) {
-        progressText.textContent = 'Envío nacional gratis desbloqueado (Colombia)';
+        progressText.textContent = t(lang, 'cart.progressUnlocked');
       } else {
         const missingDisplay = convertFromPrices(
           progress.remainingCOP,
           Number((progress.remainingCOP / CURRENCY_RATES.COP_PER_USD).toFixed(2)),
           summary.currency
         );
-        progressText.textContent = `Te faltan ${formatMoney(missingDisplay, summary.currency)} para envío gratis en Colombia`;
+        progressText.textContent = t(lang, 'cart.progressRemaining', {
+          amount: formatMoney(missingDisplay, summary.currency)
+        });
       }
       progressBar.style.width = `${progress.percent}%`;
       progressBar.className = progress.unlocked
@@ -162,8 +173,8 @@ function renderCart(): void {
         : 'h-full rounded-full bg-gradient-to-r from-[var(--color-amber-roast)] to-[var(--color-gold-roast)] transition-all duration-300';
     } else {
       progressText.textContent = progress.exceeded
-        ? `Excede cupo FNC (${progress.usedKg} / ${progress.limitKg} kg)`
-        : `Cupo exportación simplificada FNC: ${progress.usedKg} / ${progress.limitKg} kg`;
+        ? t(lang, 'cart.fncExceeded', { used: progress.usedKg, limit: progress.limitKg })
+        : t(lang, 'cart.fncQuota', { used: progress.usedKg, limit: progress.limitKg });
       progressBar.style.width = `${progress.percent}%`;
       progressBar.className = progress.exceeded
         ? 'h-full rounded-full bg-red-600 transition-all duration-300'
@@ -175,12 +186,12 @@ function renderCart(): void {
     const warnings: string[] = [];
     if (summary.exceedsFncExportLimit) {
       warnings.push(
-        `<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 font-semibold">Supera el límite FNC de ${FNC_SIMPLIFIED_EXPORT_MAX_KG} kg para exportación simplificada por envío. Reduce la cantidad o divide la orden.</div>`
+        `<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 font-semibold">${t(lang, 'cart.alertFnc', { limit: FNC_SIMPLIFIED_EXPORT_MAX_KG })}</div>`
       );
     }
     if (summary.exceedsStock) {
       warnings.push(
-        `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">La cantidad solicitada supera el stock disponible en kilogramos.</div>`
+        `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">${t(lang, 'cart.alertStock')}</div>`
       );
     }
     alertsEl.innerHTML = warnings.join('');
@@ -190,10 +201,7 @@ function renderCart(): void {
     checkoutBtn.disabled = cart.length === 0 || summary.exceedsFncExportLimit || summary.exceedsStock;
   }
   if (checkoutNote) {
-    checkoutNote.textContent =
-      region === 'CO'
-        ? 'Pasarela objetivo: Wompi (Nequi, PSE, Tarjeta). Por ahora genera orden directa.'
-        : 'Pasarela objetivo: Stripe / PayPal en USD + guía DHL/FedEx y anuncio FNC.';
+    checkoutNote.textContent = region === 'CO' ? t(lang, 'cart.noteCO') : t(lang, 'cart.noteINTL');
   }
 }
 
@@ -365,6 +373,7 @@ let quizBrew: BrewChoice = 'filtrado';
 let quizTaste: TasteProfileChoice = 'dulce';
 
 function renderQuizMatch(): void {
+  const lang = getActiveLanguage();
   const match = recommendCoffeeLot({ brew: quizBrew, taste: quizTaste });
   const product = COFFEE_CATALOG.find((p) => p.id === match.productId) ?? COFFEE_CATALOG[0];
   const variant = product.variants[0];
@@ -374,9 +383,18 @@ function renderQuizMatch(): void {
   const grindEl = document.getElementById('quiz-grind-badge');
   const priceEl = document.getElementById('quiz-price');
 
+  const reasonKey =
+    match.productId === 'pack-degustacion-origen'
+      ? 'quiz.reason.pack'
+      : match.productId === 'bourbon-rosado-microlote'
+        ? 'quiz.reason.frutal'
+        : match.productId === 'reserva-espresso-casa'
+          ? 'quiz.reason.intenso'
+          : 'quiz.reason.dulce';
+
   if (nameEl) nameEl.textContent = product.name;
-  if (reasonEl) reasonEl.textContent = match.reason;
-  if (grindEl) grindEl.textContent = match.grind;
+  if (reasonEl) reasonEl.textContent = t(lang, reasonKey);
+  if (grindEl) grindEl.textContent = translateGrind(match.grind, lang);
   if (priceEl) {
     const converted = convertFromPrices(variant.priceCOP, variant.priceUSD, currency);
     priceEl.textContent = formatMoney(converted, currency);
@@ -478,5 +496,23 @@ document.querySelector<HTMLSelectElement>('[data-currency-select]')?.addEventLis
   }
 });
 
+// Manual ES | EN switch & reactive updates
+document.querySelectorAll<HTMLButtonElement>('[data-lang-btn]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const next = btn.dataset.langBtn as LangCode | undefined;
+    if (next === 'es' || next === 'en') {
+      setActiveLanguage(next);
+    }
+  });
+});
+
+window.addEventListener('ot:lang-change', () => {
+  updatePricesOnCards();
+  renderCart();
+  renderQuizMatch();
+});
+
+const initialLang = getActiveLanguage();
+applyPageTranslations(initialLang);
 updateMarketButtons();
 renderQuizMatch();

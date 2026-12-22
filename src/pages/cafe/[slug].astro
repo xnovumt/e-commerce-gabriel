@@ -24,7 +24,7 @@ const defaultVariant = product.variants[0];
 >
   <section class="py-14 px-5 bg-topo-subtle">
     <div class="relative z-10 max-w-5xl mx-auto space-y-8">
-      <a href="/#catalogo" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--color-amber-roast)] hover:underline">
+      <a href="/#catalogo" data-i18n="pdp.back" class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--color-amber-roast)] hover:underline">
         &larr; Volver al catálogo
       </a>
 
@@ -40,7 +40,7 @@ const defaultVariant = product.variants[0];
               {product.origin} · {product.altitude}
             </span>
             {product.badge && (
-              <span class="px-3 py-1 rounded-full bg-[var(--color-ink)] text-[var(--color-cream)] text-xs font-bold">
+              <span data-i18n={`badge.${product.badge}`} class="px-3 py-1 rounded-full bg-[var(--color-ink)] text-[var(--color-cream)] text-xs font-bold">
                 {product.badge}
               </span>
             )}
@@ -50,34 +50,34 @@ const defaultVariant = product.variants[0];
             {product.name}
           </h1>
 
-          <p class="text-base text-[#4e4036] leading-relaxed">
+          <p data-i18n={`product.${product.id}.desc`} class="text-base text-[#4e4036] leading-relaxed">
             {product.description}
           </p>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
             <div class="card-tactile p-3.5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-sand)] overflow-hidden">
-              <span class="block text-[10px] uppercase tracking-wider text-[#6b5b4e] font-bold">Variedad</span>
+              <span data-i18n="pdp.variety" class="block text-[10px] uppercase tracking-wider text-[#6b5b4e] font-bold">Variedad</span>
               <span class="text-sm font-bold text-[var(--color-ink)]">{product.variety}</span>
             </div>
             <div class="card-tactile p-3.5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-sand)] overflow-hidden">
-              <span class="block text-[10px] uppercase tracking-wider text-[#6b5b4e] font-bold">Proceso</span>
-              <span class="text-sm font-bold text-[var(--color-ink)]">{product.process}</span>
+              <span data-i18n="pdp.process" class="block text-[10px] uppercase tracking-wider text-[#6b5b4e] font-bold">Proceso</span>
+              <span data-i18n={`product.${product.id}.process`} class="text-sm font-bold text-[var(--color-ink)]">{product.process}</span>
             </div>
             <div class="card-tactile p-3.5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-sand)] overflow-hidden">
-              <span class="block text-[10px] uppercase tracking-wider text-[#6b5b4e] font-bold">Tueste</span>
-              <span class="text-sm font-bold text-[var(--color-ink)]">{product.roast}</span>
+              <span data-i18n="pdp.roast" class="block text-[10px] uppercase tracking-wider text-[#6b5b4e] font-bold">Tueste</span>
+              <span data-i18n={`roast.${product.roast}`} class="text-sm font-bold text-[var(--color-ink)]">{product.roast}</span>
             </div>
             <div class="card-tactile p-3.5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-sand)] overflow-hidden">
-              <span class="block text-[10px] uppercase tracking-wider text-[#6b5b4e] font-bold">Disponible</span>
+              <span data-i18n="pdp.available" class="block text-[10px] uppercase tracking-wider text-[#6b5b4e] font-bold">Disponible</span>
               <span class="text-sm font-bold text-[var(--color-sage)]">{product.stockKg} kg</span>
             </div>
           </div>
 
           <div class="space-y-2 pt-2">
-            <span class="block text-xs font-extrabold uppercase tracking-wider text-[#6b5b4e]">Notas de cata</span>
+            <span data-i18n="pdp.tastingNotes" class="block text-xs font-extrabold uppercase tracking-wider text-[#6b5b4e]">Notas de cata</span>
             <div class="flex flex-wrap gap-2">
               {product.notes.map((note) => (
-                <span class="px-3 py-1.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-sand)] text-xs font-semibold text-[var(--color-ink)]">
+                <span data-i18n={`note.${note}`} class="px-3 py-1.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-sand)] text-xs font-semibold text-[var(--color-ink)]">
                   {note}
                 </span>
               ))}
@@ -88,7 +88,7 @@ const defaultVariant = product.variants[0];
         <!-- Right: Purchase Box -->
         <div class="card-tactile lg:col-span-5 rounded-3xl bg-[var(--color-surface)] border border-[var(--color-sand)] p-6 sm:p-7 space-y-5 overflow-hidden">
           <div>
-            <span class="block text-[10px] uppercase tracking-widest text-[#6b5b4e] font-bold">
+            <span data-i18n="pdp.unitPrice" class="block text-[10px] uppercase tracking-widest text-[#6b5b4e] font-bold">
               Precio unitario
             </span>
             <span
@@ -103,7 +103,7 @@ const defaultVariant = product.variants[0];
 
           <div class="space-y-3">
             <label class="block text-xs font-bold text-[#6b5b4e]">
-              Presentación
+              <span data-i18n="catalog.weight">Presentación</span>
               <select
                 data-weight-select={product.id}
                 class="mt-1 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3 py-2.5 text-sm font-semibold text-[var(--color-ink)]"
@@ -123,13 +123,13 @@ const defaultVariant = product.variants[0];
             </label>
 
             <label class="block text-xs font-bold text-[#6b5b4e]">
-              Molienda
+              <span data-i18n="catalog.grind">Molienda</span>
               <select
                 data-grind-select={product.id}
                 class="mt-1 w-full rounded-xl border border-[var(--color-sand)] bg-[var(--color-cream)] px-3 py-2.5 text-sm font-semibold text-[var(--color-ink)]"
               >
                 {GRIND_OPTIONS.map((g) => (
-                  <option value={g}>{g}</option>
+                  <option value={g} data-i18n={g === 'Grano entero' ? 'grind.whole' : g === 'Prensa Francesa' ? 'grind.frenchPress' : g === 'Espresso' ? 'grind.espresso' : 'grind.v60'}>{g}</option>
                 ))}
               </select>
             </label>
@@ -140,12 +140,13 @@ const defaultVariant = product.variants[0];
             data-add-product={product.id}
             data-name={product.name}
             data-stock={product.stockKg}
-            class="w-full py-3.5 px-5 rounded-xl bg-[var(--color-ink)] text-[var(--color-cream)] hover:bg-[var(--color-amber-roast)] font-extrabold text-xs uppercase tracking-wider transition-colors"
+            data-i18n="catalog.addLong"
+            class="cta-shimmer w-full py-3.5 px-5 rounded-xl bg-[var(--color-ink)] text-[var(--color-cream)] hover:bg-[var(--color-amber-roast)] font-extrabold text-xs uppercase tracking-wider cursor-pointer"
           >
             + Añadir al pedido
           </button>
 
-          <p class="text-[11px] text-[#6b5b4e] leading-relaxed">
+          <p data-i18n="pdp.exportNote" class="text-[11px] text-[#6b5b4e] leading-relaxed">
             Empacado con válvula desgasificadora. Envíos nacionales en Colombia (Wompi/PSE) y exportación simplificada FNC hasta 50.4 kg vía DHL/FedEx.
           </p>
         </div>
