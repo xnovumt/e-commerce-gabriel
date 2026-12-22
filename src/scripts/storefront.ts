@@ -2,17 +2,24 @@ import {
   FNC_SIMPLIFIED_EXPORT_MAX_KG,
   buildOrderSummaryText,
   calculateCartSummary,
+  convertFromPrices,
   formatMoney,
   type CartLine,
+  type CurrencyCode,
   type MarketRegion
 } from '../lib/commerce';
 import type { GrindOption, WeightGrams } from '../data/products';
 
 const STORAGE_KEY = 'origen_tolima_cart_v1';
 const MARKET_KEY = 'origen_tolima_market_v1';
+const CURRENCY_KEY = 'origen_tolima_currency_v1';
 
 let region: MarketRegion = (localStorage.getItem(MARKET_KEY) as MarketRegion) || 'CO';
 if (region !== 'CO' && region !== 'INTL') region = 'CO';
+
+const VALID_CURRENCIES: CurrencyCode[] = ['COP', 'USD', 'EUR', 'BTC'];
+let currency: CurrencyCode = (localStorage.getItem(CURRENCY_KEY) as CurrencyCode) || (region === 'CO' ? 'COP' : 'USD');
+if (!VALID_CURRENCIES.includes(currency)) currency = region === 'CO' ? 'COP' : 'USD';
 
 let cart: CartLine[] = loadCart();
 
@@ -38,16 +45,17 @@ function loadCart(): CartLine[] {
 function saveState(): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
   localStorage.setItem(MARKET_KEY, region);
+  localStorage.setItem(CURRENCY_KEY, currency);
 }
 
 function updatePricesOnCards(): void {
-  const currency = region === 'CO' ? 'COP' : 'USD';
   document.querySelectorAll<HTMLElement>('[data-price-display]').forEach((el) => {
     const cop = Number(el.dataset.cop || 0);
     const usd = Number(el.dataset.usd || 0);
     const prefix = el.textContent?.startsWith('Desde ') ? 'Desde ' : '';
     const suffix = el.textContent?.includes('·') ? ` · ${el.textContent.split('·')[1].trim()}` : '';
-    el.textContent = `${prefix}${formatMoney(region === 'CO' ? cop : usd, currency)}${suffix}`;
+    const converted = convertFromPrices(cop, usd, currency);
+    el.textContent = `${prefix}${formatMoney(converted, currency)}${suffix}`;
   });
 }
 
@@ -55,9 +63,13 @@ function updateMarketButtons(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-market-btn]').forEach((btn) => {
     const active = btn.dataset.marketBtn === region;
     btn.className = active
-      ? 'px-2.5 py-1 rounded-full font-bold transition-colors bg-[var(--color-gold-roast)] text-[var(--color-ink)]'
-      : 'px-2.5 py-1 rounded-full font-bold transition-colors bg-white/10 text-white hover:bg-white/20';
+      ? 'px-2 sm:px-2.5 py-1 rounded-full font-bold transition-colors bg-[var(--color-gold-roast)] text-[var(--color-ink)] text-[11px]'
+      : 'px-2 sm:px-2.5 py-1 rounded-full font-bold transition-colors bg-white/10 text-white hover:bg-white/20 text-[11px]';
   });
+  const currencySel = document.querySelector<HTMLSelectElement>('[data-currency-select]');
+  if (currencySel && currencySel.value !== currency) {
+    currencySel.value = currency;
+  }
   updatePricesOnCards();
   renderCart();
 }
@@ -75,7 +87,7 @@ function renderCart(): void {
   const checkoutBtn = document.getElementById('checkout-btn') as HTMLButtonElement | null;
   const checkoutNote = document.getElementById('checkout-note');
 
-  const summary = calculateCartSummary(cart, region);
+  const summary = calculateCartSummary(cart, region, currency);
 
   if (badge) badge.textContent = String(summary.itemCount);
   if (mobileCount) mobileCount.textContent = String(summary.itemCount);
@@ -84,8 +96,8 @@ function renderCart(): void {
   if (marketLabel) {
     marketLabel.textContent =
       region === 'CO'
-        ? 'Envío Nacional · Colombia (COP · Wompi / PSE)'
-        : 'Exportación · Internacional (USD · DHL / FedEx)';
+        ? `Envío Nacional · Colombia (${summary.currency})`
+        : `Exportación · Internacional (${summary.currency} · DHL / FedEx)`;
   }
   if (weightEl) weightEl.textContent = `${summary.totalKg} kg`;
   if (shippingEl) {
@@ -103,7 +115,7 @@ function renderCart(): void {
     } else {
       itemsEl.innerHTML = cart
         .map((line, index) => {
-          const unit = region === 'CO' ? line.unitPriceCOP : line.unitPriceUSD;
+          const unit = convertFromPrices(line.unitPriceCOP, line.unitPriceUSD, summary.currency);
           return `
             <div class="p-3.5 rounded-2xl bg-[var(--color-surface)] border border-[var(--color-sand)] flex items-center justify-between gap-3">
               <div class="min-w-0">
@@ -162,7 +174,26 @@ document.querySelectorAll<HTMLButtonElement>('[data-market-btn]').forEach((btn) 
     if (next === 'CO' || next === 'INTL') {
       region = next;
       saveState();
-      updateMarketButtons();
+      document.querySelectorAll<HTMLButtonElement>('[data-market-btn]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    region = btn.dataset.marketBtn === 'INTL' ? 'INTL' : 'CO';
+    if (region === 'CO' && currency === 'USD') currency = 'COP';
+    if (region === 'INTL' && currency === 'COP') currency = 'USD';
+    saveState();
+    updateMarketButtons();
+  });
+});
+
+document.querySelector<HTMLSelectElement>('[data-currency-select]')?.addEventListener('change', (e) => {
+  const val = (e.target as HTMLSelectElement).value as CurrencyCode;
+  if (VALID_CURRENCIES.includes(val)) {
+    currency = val;
+    saveState();
+    updateMarketButtons();
+  }
+});
+
+updateMarketButtons();
     }
   });
 });
@@ -322,6 +353,25 @@ document.getElementById('cart-scrim')?.addEventListener('click', () => toggleDra
 document.getElementById('checkout-btn')?.addEventListener('click', () => {
   if (cart.length === 0) return;
   window.location.href = '/checkout';
+});
+
+document.querySelectorAll<HTMLButtonElement>('[data-market-btn]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    region = btn.dataset.marketBtn === 'INTL' ? 'INTL' : 'CO';
+    if (region === 'CO' && currency === 'USD') currency = 'COP';
+    if (region === 'INTL' && currency === 'COP') currency = 'USD';
+    saveState();
+    updateMarketButtons();
+  });
+});
+
+document.querySelector<HTMLSelectElement>('[data-currency-select]')?.addEventListener('change', (e) => {
+  const val = (e.target as HTMLSelectElement).value as CurrencyCode;
+  if (VALID_CURRENCIES.includes(val)) {
+    currency = val;
+    saveState();
+    updateMarketButtons();
+  }
 });
 
 updateMarketButtons();

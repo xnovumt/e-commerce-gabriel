@@ -1,4 +1,4 @@
-import { formatMoney } from './commerce';
+import { convertFromPrices, formatMoney } from './commerce';
 import type { OrderRecord } from './orders';
 
 export interface EmailMessage {
@@ -30,7 +30,7 @@ function escapeHtml(value: string): string {
 export function buildOrderConfirmationEmail(order: OrderRecord): EmailMessage {
   const itemLines = order.items
     .map((item) => {
-      const unit = order.currency === 'COP' ? item.unitPriceCOP : item.unitPriceUSD;
+      const unit = convertFromPrices(item.unitPriceCOP, item.unitPriceUSD, order.currency);
       const lineTotal = formatMoney(unit * item.qty, order.currency);
       return `- ${item.qty}x ${item.name} (${item.weightLabel}, ${item.grind}): ${lineTotal}`;
     })
@@ -38,7 +38,7 @@ export function buildOrderConfirmationEmail(order: OrderRecord): EmailMessage {
 
   const htmlRows = order.items
     .map((item) => {
-      const unit = order.currency === 'COP' ? item.unitPriceCOP : item.unitPriceUSD;
+      const unit = convertFromPrices(item.unitPriceCOP, item.unitPriceUSD, order.currency);
       const lineTotal = formatMoney(unit * item.qty, order.currency);
       return `<tr>
         <td style="padding:8px 0;border-bottom:1px solid #e3d3be;">${escapeHtml(item.name)} (${escapeHtml(item.weightLabel)} · ${escapeHtml(item.grind)})</td>

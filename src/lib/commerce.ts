@@ -1,6 +1,14 @@
 import type { GrindOption, WeightGrams } from '../data/products';
 
 export type MarketRegion = 'CO' | 'INTL';
+export type CurrencyCode = 'COP' | 'USD' | 'EUR' | 'BTC';
+
+// Tasas de referencia para visualización inmediata (listo para conectar oracle/API en producción).
+export const CURRENCY_RATES = {
+  USD_TO_EUR: 0.92,
+  USD_TO_BTC: 1 / 95000,
+  COP_PER_USD: 4200
+} as const;
 
 export interface CartLine {
   productId: string;
@@ -20,7 +28,7 @@ export interface CartSummary {
   subtotal: number;
   shipping: number;
   total: number;
-  currency: 'COP' | 'USD';
+  currency: CurrencyCode;
   exceedsFncExportLimit: boolean;
   exceedsStock: boolean;
 }
@@ -42,28 +50,78 @@ const usdFormat = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2
 });
 
-export function formatMoney(amount: number, currency: 'COP' | 'USD'): string {
-  if (!Number.isFinite(amount)) return currency === 'COP' ? '$0' : '$0.00';
+const eurFormat = new Intl.NumberFormat('es-ES', {
+  style: 'currency',
+  currency: 'EUR',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+
+export function convertFromPrices(
+  priceCOP: number,
+  priceUSD: number,
+  currency: CurrencyCode
+): number {
+  if (currency === 'COP') return priceCOP;
+  if (currency === 'USD') return priceUSD;
+  if (currency === 'EUR') return Number((priceUSD * CURRENCY_RATES.USD_TO_EUR).toFixed(2));
+  return Number((priceUSD * CURRENCY_RATES.USD_TO_BTC).toFixed(6));
+}
+
+export function formatMoney(amount: number, currency: CurrencyCode): string {
+  if (!Number.isFinite(amount)) {
+    if (currency === 'COP') return '$0';
+    if (currency === 'BTC') return '₿0.00000';
+    if (currency === 'EUR') return '€0.00';
+    return '$0.00';
+  }
   if (currency === 'COP') {
     return copFormat.format(Math.round(amount)).replace(/\s+/g, '');
+  }
+  if (currency === 'EUR') {
+    return eurFormat.format(amount);
+  }
+  if (currency === 'BTC') {
+    return `₿${amount.toFixed(5)}`;
   }
   return usdFormat.format(amount);
 }
 
-export function estimateShipping(region: MarketRegion, totalKg: number, subtotal: number): number {
+export function estimateShipping(
+  region: MarketRegion,
+  totalKg: number,
+  subtotal: number,
+  currency?: CurrencyCode
+): number {
   if (totalKg <= 0) return 0;
+  const activeCurrency: CurrencyCode = currency ?? (region === 'CO' ? 'COP' : 'USD');
+
+  const baseShippingCOP =
+    subtotal >= 140000 && activeCurrency === 'COP'
+      ? 0
+      : totalKg <= 1
+        ? 14000
+        : 14000 + Math.ceil(totalKg - 1) * 4500;
+
+  const baseShippingUSD = totalKg <= 1 ? 24 : 24 + Math.ceil(totalKg - 1) * 11;
+
   if (region === 'CO') {
-    // Envío nacional gratis desde $140.000 COP; tarifa base por peso en Colombia.
-    if (subtotal >= 140000) return 0;
-    return totalKg <= 1 ? 14000 : 14000 + Math.ceil(totalKg - 1) * 4500;
+    if (activeCurrency === 'COP') return baseShippingCOP;
+    const approxUsd =
+      baseShippingCOP === 0 ? 0 : Number((baseShippingCOP / CURRENCY_RATES.COP_PER_USD).toFixed(2));
+    return convertFromPrices(baseShippingCOP, approxUsd, activeCurrency);
   }
-  // Estimado courier internacional (DHL/FedEx) por tramos de peso en USD.
-  if (totalKg <= 1) return 24;
-  return 24 + Math.ceil(totalKg - 1) * 11;
+
+  const approxCop = Math.round(baseShippingUSD * CURRENCY_RATES.COP_PER_USD);
+  return convertFromPrices(approxCop, baseShippingUSD, activeCurrency);
 }
 
-export function calculateCartSummary(lines: CartLine[], region: MarketRegion): CartSummary {
-  const currency: 'COP' | 'USD' = region === 'CO' ? 'COP' : 'USD';
+export function calculateCartSummary(
+  lines: CartLine[],
+  region: MarketRegion,
+  currency?: CurrencyCode
+): CartSummary {
+  const activeCurrency: CurrencyCode = currency ?? (region === 'CO' ? 'COP' : 'USD');
   let itemCount = 0;
   let totalGrams = 0;
   let subtotal = 0;
@@ -76,7 +134,7 @@ export function calculateCartSummary(lines: CartLine[], region: MarketRegion): C
     itemCount += line.qty;
     const lineGrams = line.weightGrams * line.qty;
     totalGrams += lineGrams;
-    const unitPrice = region === 'CO' ? line.unitPriceCOP : line.unitPriceUSD;
+    const unitPrice = convertFromPrices(line.unitPriceCOP, line.unitPriceUSD, activeCurrency);
     subtotal += unitPrice * line.qty;
 
     const prev = weightByProduct.get(line.productId);
@@ -94,8 +152,8 @@ export function calculateCartSummary(lines: CartLine[], region: MarketRegion): C
   }
 
   const totalKg = Math.round((totalGrams / 1000) * 100) / 100;
-  const shipping = estimateShipping(region, totalKg, subtotal);
-  const total = subtotal + shipping;
+  const shipping = estimateShipping(region, totalKg, subtotal, activeCurrency);
+  const total = activeCurrency === 'BTC' ? Number((subtotal + shipping).toFixed(6)) : Number((subtotal + shipping).toFixed(2));
   const exceedsFncExportLimit = region === 'INTL' && totalKg > FNC_SIMPLIFIED_EXPORT_MAX_KG;
 
   return {
@@ -104,16 +162,20 @@ export function calculateCartSummary(lines: CartLine[], region: MarketRegion): C
     subtotal,
     shipping,
     total,
-    currency,
+    currency: activeCurrency,
     exceedsFncExportLimit,
     exceedsStock
   };
 }
 
-export function buildOrderSummaryText(lines: CartLine[], region: MarketRegion): string {
-  const summary = calculateCartSummary(lines, region);
+export function buildOrderSummaryText(
+  lines: CartLine[],
+  region: MarketRegion,
+  currency?: CurrencyCode
+): string {
+  const summary = calculateCartSummary(lines, region, currency);
   const itemLines = lines.map((l) => {
-    const unit = region === 'CO' ? l.unitPriceCOP : l.unitPriceUSD;
+    const unit = convertFromPrices(l.unitPriceCOP, l.unitPriceUSD, summary.currency);
     return `• ${l.qty}x ${l.name} (${l.weightLabel} · ${l.grind}) — ${formatMoney(unit * l.qty, summary.currency)}`;
   });
 

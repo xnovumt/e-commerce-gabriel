@@ -24,36 +24,52 @@ import '../styles/global.css';
     <link rel="apple-touch-icon" href="/favicon.svg" />
   </head>
   <body class="min-h-screen flex flex-col pb-20 md:pb-0">
-    <!-- Top Market Bar (warm cocoa & cream) -->
-    <div class="bg-[var(--color-espresso)] text-[var(--color-surface)] text-[11px] sm:text-xs py-2 px-4 border-b border-[var(--color-mocha)]/40">
-      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
-        <p class="font-medium tracking-wide text-[#f5eadb] truncate">
+    <!-- Top Market & Currency Bar (warm cocoa & cream, mobile-first compact) -->
+    <div class="bg-[var(--color-espresso)] text-[var(--color-surface)] text-[11px] sm:text-xs py-2 px-3 sm:px-4 border-b border-[var(--color-mocha)]/40">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 min-w-0">
+        <p class="hidden sm:block font-medium tracking-wide text-[#f5eadb] truncate">
           Fresca y atemporal · Envíos Colombia y Exportación
         </p>
-        <div class="flex items-center gap-1.5 shrink-0" role="group" aria-label="Mercado y moneda">
-          <button
-            type="button"
-            data-market-btn="CO"
-            class="px-2.5 py-1 rounded-full font-bold transition-colors bg-[var(--color-gold-roast)] text-[var(--color-ink)]"
-          >
-            CO · COP
-          </button>
-          <button
-            type="button"
-            data-market-btn="INTL"
-            class="px-2.5 py-1 rounded-full font-bold transition-colors bg-white/10 text-white hover:bg-white/20"
-          >
-            INTL · USD
-          </button>
+        <div class="flex items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto min-w-0" role="group" aria-label="Mercado y moneda">
+          <div class="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              data-market-btn="CO"
+              class="px-2 sm:px-2.5 py-1 rounded-full font-bold transition-colors bg-[var(--color-gold-roast)] text-[var(--color-ink)] text-[11px]"
+            >
+              CO
+            </button>
+            <button
+              type="button"
+              data-market-btn="INTL"
+              class="px-2 sm:px-2.5 py-1 rounded-full font-bold transition-colors bg-white/10 text-white hover:bg-white/20 text-[11px]"
+            >
+              INTL
+            </button>
+          </div>
+          <label class="inline-flex items-center gap-1 shrink-0">
+            <span class="sr-only">Moneda</span>
+            <select
+              id="currency-select"
+              data-currency-select
+              aria-label="Seleccionar moneda"
+              class="px-2 py-1 rounded-full bg-[#3b281a] border border-[var(--color-gold-roast)]/45 text-[#f5eadb] font-bold text-[11px] cursor-pointer focus:outline-none"
+            >
+              <option value="COP">COP $</option>
+              <option value="USD">USD $</option>
+              <option value="EUR">EUR €</option>
+              <option value="BTC">BTC ₿</option>
+            </select>
+          </label>
         </div>
       </div>
     </div>
 
     <!-- Header -->
     <header class="sticky top-0 z-40 backdrop-blur-md bg-[var(--color-surface)]/92 border-b border-[var(--color-sand)]">
-      <div class="max-w-6xl mx-auto px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
-        <a href="/" class="flex items-baseline gap-2">
-          <span class="font-display text-2xl sm:text-3xl font-black tracking-tight text-[var(--color-ink)]">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2 min-w-0">
+        <a href="/" class="flex items-baseline gap-2 min-w-0 shrink-0">
+          <span class="font-display text-xl sm:text-3xl font-black tracking-tight text-[var(--color-ink)] whitespace-nowrap">
             Origen Tolima
           </span>
           <span class="hidden sm:inline text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--color-amber-roast)]">
@@ -61,15 +77,24 @@ import '../styles/global.css';
           </span>
         </a>
 
-        <nav class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm font-semibold">
-          <a href="/#catalogo" class="hover:text-[var(--color-amber-roast)] transition-colors">Catálogo</a>
-          <a href="/exportacion" class="hover:text-[var(--color-amber-roast)] transition-colors">Exportación</a>
+        <nav class="flex items-center gap-2 sm:gap-5 text-xs sm:text-sm font-semibold shrink-0">
+          <a href="/#catalogo" class="hidden md:inline-block hover:text-[var(--color-amber-roast)] transition-colors">Catálogo</a>
+          <a href="/exportacion" class="hidden md:inline-block hover:text-[var(--color-amber-roast)] transition-colors">Exportación</a>
+          <a href="/suscripciones" class="hidden lg:inline-block hover:text-[var(--color-amber-roast)] transition-colors">B2B</a>
           <button
             type="button"
             id="open-cart-btn"
-            class="px-3.5 sm:px-4 py-2 rounded-full bg-[var(--color-ink)] text-[var(--color-cream)] hover:bg-[var(--color-amber-roast)] transition-colors inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider"
+            aria-label="Abrir tu taza de pedido"
+            class="px-3 sm:px-4 py-2 rounded-full bg-[var(--color-ink)] text-[var(--color-cream)] hover:bg-[var(--color-amber-roast)] transition-colors inline-flex items-center gap-1.5 sm:gap-2 text-xs font-extrabold uppercase tracking-wider cursor-pointer"
           >
-            <span>Pedido</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0" aria-hidden="true">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+              <line x1="6" x2="6" y1="2" y2="4" />
+              <line x1="10" x2="10" y1="2" y2="4" />
+              <line x1="14" x2="14" y1="2" y2="4" />
+            </svg>
+            <span class="hidden sm:inline">Tu Taza</span>
             <span id="cart-badge" class="px-1.5 py-0.5 rounded-full bg-[var(--color-gold-roast)] text-[var(--color-ink)] text-[11px] tabular-nums">
               0
             </span>
@@ -116,21 +141,27 @@ import '../styles/global.css';
     </footer>
 
     <!-- Mobile-First Sticky Bottom Dock -->
-    <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--color-espresso)]/95 backdrop-blur-md border-t border-white/10 px-4 py-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <a href="/#catalogo" class="px-3 py-2 rounded-xl text-xs font-bold text-[#e8ddd1] hover:text-white">
+    <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--color-espresso)]/95 backdrop-blur-md border-t border-white/10 px-3 py-2">
+      <div class="flex items-center justify-between gap-1.5 min-w-0">
+        <a href="/#catalogo" class="px-2.5 py-2 rounded-xl text-[11px] font-bold text-[#e8ddd1] hover:text-white shrink-0">
           Catálogo
         </a>
-        <a href="/exportacion" class="px-3 py-2 rounded-xl text-xs font-bold text-[#e8ddd1] hover:text-white">
+        <a href="/exportacion" class="px-2.5 py-2 rounded-xl text-[11px] font-bold text-[#e8ddd1] hover:text-white shrink-0">
           Exportar
         </a>
         <button
           type="button"
           id="mobile-cart-btn"
-          class="flex-1 py-2.5 px-4 rounded-xl bg-[var(--color-gold-roast)] text-[var(--color-ink)] font-extrabold text-xs uppercase tracking-wider flex items-center justify-between"
+          class="flex-1 min-w-0 py-2 px-3 rounded-xl bg-[var(--color-gold-roast)] text-[var(--color-ink)] font-extrabold text-[11px] uppercase tracking-wider flex items-center justify-between gap-2"
         >
-          <span>Ver Pedido (<span id="mobile-cart-count">0</span>)</span>
-          <span id="mobile-cart-total" class="font-display text-sm font-black tabular-nums">$0</span>
+          <span class="inline-flex items-center gap-1.5 truncate">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0" aria-hidden="true">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+            </svg>
+            <span>Taza (<span id="mobile-cart-count">0</span>)</span>
+          </span>
+          <span id="mobile-cart-total" class="font-display text-xs font-black tabular-nums shrink-0">$0</span>
         </button>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import type { CoffeeProduct } from '../data/products';
 import type { CheckoutInput } from './checkout';
-import { calculateCartSummary, type CartLine, type MarketRegion } from './commerce';
+import { calculateCartSummary, type CartLine, type CurrencyCode, type MarketRegion } from './commerce';
 import type { PaymentGateway } from './payments';
 
 export type OrderStatus =
@@ -19,7 +19,7 @@ export interface OrderRecord {
   paymentMethod: PaymentGateway;
   paymentMode: 'live' | 'sandbox';
   region: MarketRegion;
-  currency: 'COP' | 'USD';
+  currency: CurrencyCode;
   customer: {
     fullName: string;
     email: string;
@@ -86,7 +86,7 @@ export function createOrderFromCheckout(
   paymentMode: 'live' | 'sandbox' = 'sandbox',
   now = new Date()
 ): OrderRecord {
-  const summary = calculateCartSummary(cart, input.region);
+  const summary = calculateCartSummary(cart, input.region, input.currency);
   const iso = now.toISOString();
 
   return {

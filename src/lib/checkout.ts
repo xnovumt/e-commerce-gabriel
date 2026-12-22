@@ -1,7 +1,9 @@
-import { calculateCartSummary, type CartLine, type MarketRegion } from './commerce';
+import { calculateCartSummary, type CartLine, type CurrencyCode, type MarketRegion } from './commerce';
+import type { PaymentGateway } from './payments';
 
 export interface CheckoutInput {
   region: MarketRegion;
+  currency?: CurrencyCode;
   fullName: string;
   email: string;
   phone: string;
@@ -13,7 +15,7 @@ export interface CheckoutInput {
   // International export fields
   country?: string;
   postalCode?: string;
-  paymentMethod: 'wompi' | 'stripe' | 'paypal';
+  paymentMethod: PaymentGateway;
   notes?: string;
 }
 

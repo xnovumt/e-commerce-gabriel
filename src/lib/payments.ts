@@ -1,12 +1,13 @@
-import type { MarketRegion } from './commerce';
+import type { CurrencyCode, MarketRegion } from './commerce';
 
-export type PaymentGateway = 'wompi' | 'stripe' | 'paypal';
+export type PaymentGateway = 'wompi' | 'stripe' | 'paypal' | 'btc';
 
 export interface PaymentGatewayConfig {
   wompiPublicKey?: string;
   wompiIntegritySecret?: string;
   stripePublicKey?: string;
   paypalClientId?: string;
+  btcpayUrl?: string;
   returnBaseUrl?: string;
 }
 
@@ -14,6 +15,7 @@ export interface PaymentIntentInput {
   reference: string;
   amount: number;
   region: MarketRegion;
+  currency?: CurrencyCode;
   customerEmail: string;
   preferredGateway?: PaymentGateway;
 }
@@ -22,7 +24,7 @@ export interface PaymentIntentPayload {
   gateway: PaymentGateway;
   mode: 'live' | 'sandbox';
   reference: string;
-  currency: 'COP' | 'USD';
+  currency: CurrencyCode;
   amountInCents: number;
   checkoutUrl: string;
   integritySignature?: string;
@@ -32,6 +34,7 @@ export function resolvePaymentGateway(
   region: MarketRegion,
   preferred?: PaymentGateway
 ): PaymentGateway {
+  if (preferred === 'btc') return 'btc';
   if (region === 'CO') return 'wompi';
   if (preferred === 'paypal') return 'paypal';
   return 'stripe';
@@ -79,9 +82,23 @@ export async function createPaymentIntent(
   config: PaymentGatewayConfig = {}
 ): Promise<PaymentIntentPayload> {
   const gateway = resolvePaymentGateway(input.region, input.preferredGateway);
-  const currency: 'COP' | 'USD' = input.region === 'CO' ? 'COP' : 'USD';
-  const amountInCents = toAmountInCents(input.amount);
+  const currency: CurrencyCode = input.currency ?? (input.region === 'CO' ? 'COP' : 'USD');
+  const amountInCents = currency === 'BTC' ? Math.round(input.amount * 100_000_000) : toAmountInCents(input.amount);
   const baseUrl = (config.returnBaseUrl || 'https://e-commerce-gabriel.vercel.app').replace(/\/$/, '');
+
+  if (gateway === 'btc') {
+    const hasBtcpay = Boolean(config.btcpayUrl);
+    return {
+      gateway: 'btc',
+      mode: hasBtcpay ? 'live' : 'sandbox',
+      reference: input.reference,
+      currency: 'BTC',
+      amountInCents,
+      checkoutUrl: hasBtcpay
+        ? `${config.btcpayUrl}?orderId=${encodeURIComponent(input.reference)}`
+        : `${baseUrl}/checkout?status=sandbox&gateway=btc&ref=${encodeURIComponent(input.reference)}`
+    };
+  }
 
   if (gateway === 'wompi') {
     const hasKeys = Boolean(config.wompiPublicKey && config.wompiIntegritySecret);
@@ -119,7 +136,7 @@ export async function createPaymentIntent(
       gateway: 'paypal',
       mode: hasKeys ? 'live' : 'sandbox',
       reference: input.reference,
-      currency: 'USD',
+      currency: currency === 'EUR' ? 'EUR' : 'USD',
       amountInCents,
       checkoutUrl: `${baseUrl}/checkout?status=${hasKeys ? 'paypal_ready' : 'sandbox'}&gateway=paypal&ref=${encodeURIComponent(input.reference)}`
     };
@@ -130,7 +147,7 @@ export async function createPaymentIntent(
     gateway: 'stripe',
     mode: hasStripeKey ? 'live' : 'sandbox',
     reference: input.reference,
-    currency: 'USD',
+    currency: currency === 'EUR' ? 'EUR' : 'USD',
     amountInCents,
     checkoutUrl: `${baseUrl}/checkout?status=${hasStripeKey ? 'stripe_ready' : 'sandbox'}&gateway=stripe&ref=${encodeURIComponent(input.reference)}`
   };

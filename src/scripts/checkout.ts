@@ -2,8 +2,10 @@ import { generateOrderReference, validateCheckoutInput, type CheckoutInput } fro
 import {
   buildOrderSummaryText,
   calculateCartSummary,
+  convertFromPrices,
   formatMoney,
   type CartLine,
+  type CurrencyCode,
   type MarketRegion
 } from '../lib/commerce';
 import { buildOrderConfirmationEmail } from '../lib/email';
@@ -12,10 +14,17 @@ import { createPaymentIntent } from '../lib/payments';
 
 const STORAGE_KEY = 'origen_tolima_cart_v1';
 const MARKET_KEY = 'origen_tolima_market_v1';
+const CURRENCY_KEY = 'origen_tolima_currency_v1';
 
 function getRegion(): MarketRegion {
   const saved = localStorage.getItem(MARKET_KEY);
   return saved === 'INTL' ? 'INTL' : 'CO';
+}
+
+function getCurrency(region: MarketRegion): CurrencyCode {
+  const saved = localStorage.getItem(CURRENCY_KEY) as CurrencyCode | null;
+  if (saved === 'COP' || saved === 'USD' || saved === 'EUR' || saved === 'BTC') return saved;
+  return region === 'CO' ? 'COP' : 'USD';
 }
 
 function getCart(): CartLine[] {
@@ -31,8 +40,9 @@ let lastWhatsAppMsg = '';
 
 function syncCheckoutView(): void {
   const region = getRegion();
+  const currency = getCurrency(region);
   const cart = getCart();
-  const summary = calculateCartSummary(cart, region);
+  const summary = calculateCartSummary(cart, region, currency);
 
   const subtitle = document.getElementById('checkout-region-subtitle');
   const fieldsCo = document.getElementById('fields-co');
@@ -46,37 +56,47 @@ function syncCheckoutView(): void {
   if (subtitle) {
     subtitle.textContent =
       region === 'CO'
-        ? 'Despacho Nacional (Colombia · COP) · Wompi / PSE / Nequi'
-        : 'Exportación Simplificada FNC (Internacional · USD) · DHL / FedEx';
+        ? `Despacho Nacional (Colombia · ${summary.currency}) · Wompi / BTC`
+        : `Exportación Simplificada FNC (Internacional · ${summary.currency}) · DHL / FedEx`;
   }
 
   fieldsCo?.classList.toggle('hidden', region !== 'CO');
   fieldsIntl?.classList.toggle('hidden', region !== 'INTL');
 
   if (paymentBox) {
+    const btcChecked = currency === 'BTC' ? 'checked' : '';
+    const defaultChecked = currency === 'BTC' ? '' : 'checked';
     paymentBox.innerHTML =
       region === 'CO'
         ? `<label class="p-3.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-amber-roast)] flex items-center gap-2 cursor-pointer">
-             <input type="radio" name="paymentMethod" value="wompi" checked />
+             <input type="radio" name="paymentMethod" value="wompi" ${defaultChecked} />
              <span>Wompi (Nequi, PSE, Tarjeta COP)</span>
+           </label>
+           <label class="p-3.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] flex items-center gap-2 cursor-pointer">
+             <input type="radio" name="paymentMethod" value="btc" ${btcChecked} />
+             <span>Bitcoin / Lightning (BTC)</span>
            </label>`
         : `<label class="p-3.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-amber-roast)] flex items-center gap-2 cursor-pointer">
-             <input type="radio" name="paymentMethod" value="stripe" checked />
-             <span>Tarjeta Internacional (Stripe USD)</span>
+             <input type="radio" name="paymentMethod" value="stripe" ${defaultChecked} />
+             <span>Tarjeta Internacional (Stripe ${summary.currency === 'EUR' ? 'EUR' : 'USD'})</span>
            </label>
            <label class="p-3.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] flex items-center gap-2 cursor-pointer">
              <input type="radio" name="paymentMethod" value="paypal" />
-             <span>PayPal (USD)</span>
+             <span>PayPal (${summary.currency === 'EUR' ? 'EUR' : 'USD'})</span>
+           </label>
+           <label class="p-3.5 rounded-xl bg-[var(--color-cream)] border border-[var(--color-sand)] flex items-center gap-2 cursor-pointer">
+             <input type="radio" name="paymentMethod" value="btc" ${btcChecked} />
+             <span>Bitcoin / Lightning (BTC)</span>
            </label>`;
   }
 
   if (itemsEl) {
     itemsEl.innerHTML =
       cart.length === 0
-        ? '<p class="text-xs text-[var(--color-mocha)]">Tu carrito está vacío.</p>'
+        ? '<p class="text-xs text-[var(--color-mocha)]">Tu taza de pedido está vacía.</p>'
         : cart
             .map((line) => {
-              const unit = region === 'CO' ? line.unitPriceCOP : line.unitPriceUSD;
+              const unit = convertFromPrices(line.unitPriceCOP, line.unitPriceUSD, summary.currency);
               return `<div class="flex justify-between gap-2">
                 <span>${line.qty}x ${line.name} (${line.weightLabel}, ${line.grind})</span>
                 <span class="font-bold tabular-nums">${formatMoney(unit * line.qty, summary.currency)}</span>
@@ -98,16 +118,21 @@ function syncCheckoutView(): void {
 document.querySelectorAll<HTMLButtonElement>('[data-market-btn]').forEach((btn) => {
   btn.addEventListener('click', () => setTimeout(syncCheckoutView, 0));
 });
+document.querySelector<HTMLSelectElement>('[data-currency-select]')?.addEventListener('change', () => {
+  setTimeout(syncCheckoutView, 0);
+});
 
 const form = document.getElementById('checkout-form') as HTMLFormElement | null;
 form?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const region = getRegion();
+  const currency = getCurrency(region);
   const cart = getCart();
   const data = new FormData(form);
 
   const input: CheckoutInput = {
     region,
+    currency,
     fullName: String(data.get('fullName') || ''),
     email: String(data.get('email') || ''),
     phone: String(data.get('phone') || ''),
@@ -136,11 +161,12 @@ form?.addEventListener('submit', async (e) => {
 
   errorsEl?.classList.add('hidden');
   const orderRef = generateOrderReference();
-  const summary = calculateCartSummary(cart, region);
+  const summary = calculateCartSummary(cart, region, currency);
   const paymentIntent = await createPaymentIntent({
     reference: orderRef,
     amount: summary.total,
     region,
+    currency,
     customerEmail: input.email,
     preferredGateway: input.paymentMethod
   });
@@ -156,7 +182,7 @@ form?.addEventListener('submit', async (e) => {
     // ignore storage errors
   }
 
-  lastWhatsAppMsg = `${orderRef}\n${buildOrderSummaryText(cart, region)}\nCliente: ${input.fullName} · ${input.city} (${input.address})`;
+  lastWhatsAppMsg = `${orderRef}\n${buildOrderSummaryText(cart, region, currency)}\nCliente: ${input.fullName} · ${input.city} (${input.address})`;
 
   const receipt = document.getElementById('order-receipt');
   const receiptRef = document.getElementById('receipt-ref');
