@@ -8,23 +8,23 @@ const heroVariant = heroProduct.variants[0];
 ---
 
 <BaseLayout>
-  <!-- Mobile-First Warm Cream Hero: Brand + Coffee Bag Photography + Immediate Product -->
-  <section class="relative overflow-hidden bg-[var(--color-warm-gray)] text-[var(--color-ink)] border-b border-[var(--color-sand)]">
+  <!-- Mobile-First Strong Warm Cocoa Hero: Brand + Coffee Bag Photography + Immediate Product -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-[#4a3525] via-[#5b402c] to-[#3b281a] text-[var(--color-surface)] border-b border-[var(--color-mocha)]/40">
     <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12">
       <!-- Left: Brand & Value -->
       <div class="lg:col-span-6 px-5 py-10 sm:py-16 lg:py-20 flex flex-col justify-center space-y-5 z-10">
-        <span class="text-[11px] font-extrabold uppercase tracking-[0.26em] text-[var(--color-amber-roast)]">
+        <span class="text-[11px] font-extrabold uppercase tracking-[0.26em] text-[var(--color-gold-roast)]">
           Fresca y atemporal · Tueste de Origen
         </span>
-        <h1 class="font-display text-5xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[0.94] text-[var(--color-ink)]">
+        <h1 class="font-display text-5xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[0.94] text-[var(--color-surface)] drop-shadow-sm">
           Origen Tolima
         </h1>
-        <p class="text-sm sm:text-base text-[var(--color-espresso)] max-w-lg leading-relaxed">
+        <p class="text-sm sm:text-base text-[#f0e3d1] max-w-lg leading-relaxed">
           Granos de altura tostados bajo pedido. Compra directa en <strong>Colombia (COP)</strong> o exportación por courier hasta <strong>50.4 kg (USD)</strong>.
         </p>
 
         <!-- Quick Featured Product Pill right above the fold on mobile -->
-        <div class="rounded-2xl bg-[var(--color-surface)]/95 backdrop-blur-sm border border-[var(--color-sand)] p-4 shadow-sm flex items-center justify-between gap-3">
+        <div class="rounded-2xl bg-[var(--color-surface)]/95 backdrop-blur-sm border border-[var(--color-sand)] p-4 shadow-md flex items-center justify-between gap-3">
           <div class="min-w-0">
             <span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--color-amber-roast)] block">
               Lote estrella · {heroProduct.origin}
@@ -50,20 +50,20 @@ const heroVariant = heroProduct.variants[0];
         <div class="flex flex-wrap gap-3 pt-1">
           <a
             href="#catalogo"
-            class="px-6 py-3 rounded-xl bg-[var(--color-ink)] text-[var(--color-surface)] font-extrabold text-xs uppercase tracking-wider hover:bg-[var(--color-amber-roast)] transition-colors"
+            class="px-6 py-3 rounded-xl bg-[var(--color-gold-roast)] text-[var(--color-ink)] font-extrabold text-xs uppercase tracking-wider hover:bg-[var(--color-surface)] transition-colors"
           >
             Explorar Lotes
           </a>
           <a
             href="/exportacion"
-            class="px-5 py-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] font-bold text-xs uppercase tracking-wider hover:border-[var(--color-amber-roast)] transition-colors"
+            class="px-5 py-3 rounded-xl bg-[var(--color-mocha)]/45 border border-[var(--color-gold-roast)]/35 text-[var(--color-surface)] font-bold text-xs uppercase tracking-wider hover:border-[var(--color-gold-roast)] transition-colors"
           >
             Reglas de Exportación
           </a>
         </div>
       </div>
 
-      <!-- Right: Full-Bleed Coffee Bag Photography blending into Warm Cream -->
+      <!-- Right: Full-Bleed Coffee Bag Photography blending into Warm Cocoa -->
       <div class="lg:col-span-6 relative min-h-[260px] sm:min-h-[360px] lg:min-h-[520px]">
         <img
           src={heroProduct.image}
@@ -71,7 +71,7 @@ const heroVariant = heroProduct.variants[0];
           class="absolute inset-0 w-full h-full object-cover"
           loading="eager"
         />
-        <div class="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[var(--color-warm-gray)] via-[var(--color-warm-gray)]/25 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#4a3525] via-[#4a3525]/35 to-transparent"></div>
       </div>
     </div>
   </section>
