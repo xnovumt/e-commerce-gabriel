@@ -8,30 +8,30 @@ const heroVariant = heroProduct.variants[0];
 ---
 
 <BaseLayout>
-  <!-- Mobile-First Editorial Hero: Brand + Real Photography + Immediate Product -->
-  <section class="relative overflow-hidden bg-[var(--color-espresso)] text-white">
+  <!-- Mobile-First Warm Cream Hero: Brand + Coffee Bag Photography + Immediate Product -->
+  <section class="relative overflow-hidden bg-[var(--color-warm-gray)] text-[var(--color-ink)] border-b border-[var(--color-sand)]">
     <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12">
       <!-- Left: Brand & Value -->
       <div class="lg:col-span-6 px-5 py-10 sm:py-16 lg:py-20 flex flex-col justify-center space-y-5 z-10">
-        <span class="text-[11px] font-extrabold uppercase tracking-[0.26em] text-[var(--color-gold-roast)]">
+        <span class="text-[11px] font-extrabold uppercase tracking-[0.26em] text-[var(--color-amber-roast)]">
           Fresca y atemporal · Tueste de Origen
         </span>
-        <h1 class="font-display text-5xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[0.94]">
+        <h1 class="font-display text-5xl sm:text-6xl md:text-7xl font-black tracking-tight leading-[0.94] text-[var(--color-ink)]">
           Origen Tolima
         </h1>
-        <p class="text-sm sm:text-base text-[#e8ddd1] max-w-lg leading-relaxed">
+        <p class="text-sm sm:text-base text-[var(--color-espresso)] max-w-lg leading-relaxed">
           Granos de altura tostados bajo pedido. Compra directa en <strong>Colombia (COP)</strong> o exportación por courier hasta <strong>50.4 kg (USD)</strong>.
         </p>
 
         <!-- Quick Featured Product Pill right above the fold on mobile -->
-        <div class="rounded-2xl bg-white/8 backdrop-blur-sm border border-white/15 p-4 flex items-center justify-between gap-3">
+        <div class="rounded-2xl bg-[var(--color-surface)]/95 backdrop-blur-sm border border-[var(--color-sand)] p-4 shadow-sm flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--color-gold-roast)] block">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--color-amber-roast)] block">
               Lote estrella · {heroProduct.origin}
             </span>
-            <p class="font-display font-bold text-lg truncate">{heroProduct.name}</p>
+            <p class="font-display font-bold text-lg text-[var(--color-ink)] truncate">{heroProduct.name}</p>
             <p
-              class="text-sm font-extrabold text-[var(--color-gold-roast)] tabular-nums"
+              class="text-sm font-extrabold text-[var(--color-amber-roast)] tabular-nums"
               data-price-display={heroProduct.id}
               data-cop={heroVariant.priceCOP}
               data-usd={heroVariant.priceUSD}
@@ -41,7 +41,7 @@ const heroVariant = heroProduct.variants[0];
           </div>
           <a
             href="#catalogo"
-            class="shrink-0 px-4 py-2.5 rounded-xl bg-[var(--color-gold-roast)] text-[var(--color-ink)] font-extrabold text-xs uppercase tracking-wider hover:scale-105 transition-transform"
+            class="shrink-0 px-4 py-2.5 rounded-xl bg-[var(--color-amber-roast)] text-[var(--color-surface)] font-extrabold text-xs uppercase tracking-wider hover:bg-[var(--color-ink)] transition-colors"
           >
             Comprar
           </a>
@@ -50,20 +50,20 @@ const heroVariant = heroProduct.variants[0];
         <div class="flex flex-wrap gap-3 pt-1">
           <a
             href="#catalogo"
-            class="px-6 py-3 rounded-xl bg-white text-[var(--color-ink)] font-extrabold text-xs uppercase tracking-wider hover:bg-[var(--color-gold-roast)] transition-colors"
+            class="px-6 py-3 rounded-xl bg-[var(--color-ink)] text-[var(--color-surface)] font-extrabold text-xs uppercase tracking-wider hover:bg-[var(--color-amber-roast)] transition-colors"
           >
             Explorar Lotes
           </a>
           <a
             href="/exportacion"
-            class="px-5 py-3 rounded-xl border border-white/20 text-white font-bold text-xs uppercase tracking-wider hover:border-[var(--color-gold-roast)] transition-colors"
+            class="px-5 py-3 rounded-xl bg-[var(--color-surface)] border border-[var(--color-sand)] text-[var(--color-ink)] font-bold text-xs uppercase tracking-wider hover:border-[var(--color-amber-roast)] transition-colors"
           >
             Reglas de Exportación
           </a>
         </div>
       </div>
 
-      <!-- Right: Full-Bleed Coffee Photography -->
+      <!-- Right: Full-Bleed Coffee Bag Photography blending into Warm Cream -->
       <div class="lg:col-span-6 relative min-h-[260px] sm:min-h-[360px] lg:min-h-[520px]">
         <img
           src={heroProduct.image}
@@ -71,7 +71,7 @@ const heroVariant = heroProduct.variants[0];
           class="absolute inset-0 w-full h-full object-cover"
           loading="eager"
         />
-        <div class="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[var(--color-espresso)] via-[var(--color-espresso)]/30 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[var(--color-warm-gray)] via-[var(--color-warm-gray)]/25 to-transparent"></div>
       </div>
     </div>
   </section>
