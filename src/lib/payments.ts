@@ -1,4 +1,7 @@
+import { createBtcInvoice, verifyBtcPayWebhookSignature, type BtcInvoice } from './bitcoin';
 import type { CurrencyCode, MarketRegion } from './commerce';
+
+export { createBtcInvoice, verifyBtcPayWebhookSignature, type BtcInvoice };
 
 export type PaymentGateway = 'wompi' | 'stripe' | 'paypal' | 'btc';
 
@@ -8,6 +11,7 @@ export interface PaymentGatewayConfig {
   stripePublicKey?: string;
   paypalClientId?: string;
   btcpayUrl?: string;
+  btcAddress?: string;
   returnBaseUrl?: string;
 }
 
@@ -18,6 +22,8 @@ export interface PaymentIntentInput {
   currency?: CurrencyCode;
   customerEmail: string;
   preferredGateway?: PaymentGateway;
+  btcUsdRate?: number;
+  btcRateSource?: 'live' | 'fallback';
 }
 
 export interface PaymentIntentPayload {
@@ -28,6 +34,7 @@ export interface PaymentIntentPayload {
   amountInCents: number;
   checkoutUrl: string;
   integritySignature?: string;
+  btcInvoice?: BtcInvoice;
 }
 
 export function resolvePaymentGateway(
@@ -87,16 +94,24 @@ export async function createPaymentIntent(
   const baseUrl = (config.returnBaseUrl || 'https://e-commerce-gabriel.vercel.app').replace(/\/$/, '');
 
   if (gateway === 'btc') {
-    const hasBtcpay = Boolean(config.btcpayUrl);
+    const btcInvoice = createBtcInvoice({
+      reference: input.reference,
+      amount: input.amount,
+      currency,
+      btcUsdRate: input.btcUsdRate,
+      rateSource: input.btcRateSource,
+      btcpayUrl: config.btcpayUrl,
+      btcAddress: config.btcAddress,
+      returnBaseUrl: baseUrl
+    });
     return {
       gateway: 'btc',
-      mode: hasBtcpay ? 'live' : 'sandbox',
+      mode: btcInvoice.mode,
       reference: input.reference,
       currency: 'BTC',
-      amountInCents,
-      checkoutUrl: hasBtcpay
-        ? `${config.btcpayUrl}?orderId=${encodeURIComponent(input.reference)}`
-        : `${baseUrl}/checkout?status=sandbox&gateway=btc&ref=${encodeURIComponent(input.reference)}`
+      amountInCents: btcInvoice.amountSats,
+      checkoutUrl: btcInvoice.checkoutUrl,
+      btcInvoice
     };
   }
 

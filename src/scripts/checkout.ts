@@ -1,3 +1,10 @@
+import QRCode from 'qrcode';
+import {
+  fetchLiveBtcUsdRate,
+  formatSats,
+  type BtcInvoice,
+  type BtcNetworkMode
+} from '../lib/bitcoin';
 import { generateOrderReference, validateCheckoutInput, type CheckoutInput } from '../lib/checkout';
 import {
   buildOrderSummaryText,
@@ -9,7 +16,12 @@ import {
   type MarketRegion
 } from '../lib/commerce';
 import { buildOrderConfirmationEmail } from '../lib/email';
-import { createOrderFromCheckout, ORDERS_STORAGE_KEY, type OrderRecord } from '../lib/orders';
+import {
+  createOrderFromCheckout,
+  ORDERS_STORAGE_KEY,
+  transitionOrderStatus,
+  type OrderRecord
+} from '../lib/orders';
 import { createPaymentIntent } from '../lib/payments';
 
 const STORAGE_KEY = 'origen_tolima_cart_v1';
@@ -37,6 +49,112 @@ function getCart(): CartLine[] {
 }
 
 let lastWhatsAppMsg = '';
+let activeBtcInvoice: BtcInvoice | null = null;
+let activeBtcMode: BtcNetworkMode = 'lightning';
+let btcCountdownTimer: ReturnType<typeof setInterval> | null = null;
+let activeBtcOrderRef = '';
+
+function stopBtcTimer(): void {
+  if (btcCountdownTimer) {
+    clearInterval(btcCountdownTimer);
+    btcCountdownTimer = null;
+  }
+}
+
+function updateBtcCountdown(): void {
+  const el = document.getElementById('btc-countdown');
+  if (!el || !activeBtcInvoice) return;
+  const remainingMs = new Date(activeBtcInvoice.expiresAt).getTime() - Date.now();
+  if (remainingMs <= 0) {
+    el.textContent = '00:00';
+    stopBtcTimer();
+    const badge = document.getElementById('btc-status-badge');
+    if (badge && activeBtcInvoice.status === 'pending') {
+      activeBtcInvoice.status = 'expired';
+      badge.textContent = 'Factura expirada';
+      badge.className = 'px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-400/40 text-red-200 font-bold';
+    }
+    return;
+  }
+  const totalSec = Math.floor(remainingMs / 1000);
+  const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+  const secs = String(totalSec % 60).padStart(2, '0');
+  el.textContent = `${mins}:${secs}`;
+}
+
+async function renderBtcNetworkView(mode: BtcNetworkMode): Promise<void> {
+  if (!activeBtcInvoice) return;
+  activeBtcMode = mode;
+
+  const tabLn = document.getElementById('btc-tab-lightning');
+  const tabOnchain = document.getElementById('btc-tab-onchain');
+  const activeClass =
+    'py-2 px-3 rounded-lg text-xs font-extrabold bg-[var(--color-gold-roast)] text-[var(--color-ink)] transition-colors cursor-pointer';
+  const inactiveClass =
+    'py-2 px-3 rounded-lg text-xs font-semibold text-[#e8d8c3] hover:text-[var(--color-surface)] transition-colors cursor-pointer';
+  if (tabLn) tabLn.className = mode === 'lightning' ? activeClass : inactiveClass;
+  if (tabOnchain) tabOnchain.className = mode === 'onchain' ? activeClass : inactiveClass;
+
+  const payload =
+    mode === 'lightning' ? activeBtcInvoice.lightningInvoice : activeBtcInvoice.bip21Uri;
+  const walletHref =
+    mode === 'lightning' ? `lightning:${activeBtcInvoice.lightningInvoice}` : activeBtcInvoice.bip21Uri;
+
+  const strEl = document.getElementById('btc-payment-string');
+  const walletEl = document.getElementById('btc-wallet-link') as HTMLAnchorElement | null;
+  const qrBox = document.getElementById('btc-qr-box');
+
+  if (strEl) strEl.textContent = payload;
+  if (walletEl) walletEl.href = walletHref;
+  if (qrBox) {
+    try {
+      const svg = await QRCode.toString(payload, {
+        type: 'svg',
+        margin: 1,
+        width: 200,
+        color: { dark: '#3b281a', light: '#fcf7ef' }
+      });
+      qrBox.innerHTML = svg;
+    } catch {
+      qrBox.textContent = 'No se pudo generar el QR.';
+    }
+  }
+}
+
+async function showBtcPanel(invoice: BtcInvoice, orderRef: string): Promise<void> {
+  activeBtcInvoice = invoice;
+  activeBtcOrderRef = orderRef;
+
+  const panel = document.getElementById('btc-payment-panel');
+  const titleEl = document.getElementById('btc-panel-title');
+  const amtEl = document.getElementById('btc-amount-display');
+  const satsEl = document.getElementById('btc-sats-display');
+  const rateEl = document.getElementById('btc-rate-note');
+  const badge = document.getElementById('btc-status-badge');
+  const simBtn = document.getElementById('btc-simulate-paid-btn') as HTMLButtonElement | null;
+
+  if (titleEl) titleEl.textContent = `Orden ${orderRef}`;
+  if (amtEl) amtEl.textContent = `₿${invoice.amountBtc.toFixed(8)}`;
+  if (satsEl) satsEl.textContent = formatSats(invoice.amountSats);
+  if (rateEl) {
+    const label = invoice.rateSource === 'live' ? 'en vivo' : 'referencia';
+    rateEl.textContent = `Tasa BTC/USD ${label}: $${Math.round(invoice.btcUsdRate).toLocaleString('en-US')} (bloqueada 15 min)`;
+  }
+  if (badge) {
+    badge.textContent = 'Esperando pago';
+    badge.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold';
+  }
+  if (simBtn) {
+    simBtn.disabled = false;
+    simBtn.classList.remove('hidden');
+  }
+
+  panel?.classList.remove('hidden');
+  await renderBtcNetworkView('lightning');
+  stopBtcTimer();
+  updateBtcCountdown();
+  btcCountdownTimer = setInterval(updateBtcCountdown, 1000);
+}
 
 function syncCheckoutView(): void {
   const region = getRegion();
@@ -162,13 +280,16 @@ form?.addEventListener('submit', async (e) => {
   errorsEl?.classList.add('hidden');
   const orderRef = generateOrderReference();
   const summary = calculateCartSummary(cart, region, currency);
+  const btcRateResult = input.paymentMethod === 'btc' ? await fetchLiveBtcUsdRate() : undefined;
   const paymentIntent = await createPaymentIntent({
     reference: orderRef,
     amount: summary.total,
     region,
     currency,
     customerEmail: input.email,
-    preferredGateway: input.paymentMethod
+    preferredGateway: input.paymentMethod,
+    btcUsdRate: btcRateResult?.rate,
+    btcRateSource: btcRateResult?.source
   });
   const order = createOrderFromCheckout(orderRef, input, cart, paymentIntent.mode);
   const confirmationEmail = buildOrderConfirmationEmail(order);
@@ -187,9 +308,76 @@ form?.addEventListener('submit', async (e) => {
   const receipt = document.getElementById('order-receipt');
   const receiptRef = document.getElementById('receipt-ref');
   const receiptDetail = document.getElementById('receipt-detail');
+  const btcPanel = document.getElementById('btc-payment-panel');
+
   if (receiptRef) receiptRef.textContent = `Orden ${orderRef}`;
   if (receiptDetail) {
     receiptDetail.textContent = `Total: ${formatMoney(summary.total, summary.currency)} ${summary.currency} · Pasarela: ${paymentIntent.gateway.toUpperCase()} (${paymentIntent.mode}) · Correo preparado para ${confirmationEmail.to}.`;
+  }
+
+  if (input.paymentMethod === 'btc' && paymentIntent.btcInvoice) {
+    receipt?.classList.add('hidden');
+    await showBtcPanel(paymentIntent.btcInvoice, orderRef);
+  } else {
+    stopBtcTimer();
+    btcPanel?.classList.add('hidden');
+    receipt?.classList.remove('hidden');
+  }
+});
+
+document.getElementById('btc-tab-lightning')?.addEventListener('click', () => {
+  void renderBtcNetworkView('lightning');
+});
+
+document.getElementById('btc-tab-onchain')?.addEventListener('click', () => {
+  void renderBtcNetworkView('onchain');
+});
+
+document.getElementById('btc-copy-btn')?.addEventListener('click', () => {
+  if (!activeBtcInvoice) return;
+  const payload =
+    activeBtcMode === 'lightning' ? activeBtcInvoice.lightningInvoice : activeBtcInvoice.bip21Uri;
+  const btn = document.getElementById('btc-copy-btn');
+  navigator.clipboard?.writeText(payload).then(() => {
+    if (!btn) return;
+    btn.textContent = '¡Copiado!';
+    setTimeout(() => {
+      btn.textContent = 'Copiar';
+    }, 2000);
+  });
+});
+
+document.getElementById('btc-simulate-paid-btn')?.addEventListener('click', () => {
+  if (!activeBtcInvoice || !activeBtcOrderRef) return;
+  activeBtcInvoice.status = 'settled';
+  stopBtcTimer();
+
+  try {
+    const raw = localStorage.getItem(ORDERS_STORAGE_KEY);
+    const list = raw ? (JSON.parse(raw) as OrderRecord[]) : [];
+    const idx = list.findIndex((o) => o.reference === activeBtcOrderRef);
+    if (idx !== -1) {
+      list[idx] = transitionOrderStatus(list[idx], 'paid');
+      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(list));
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  const badge = document.getElementById('btc-status-badge');
+  const countdown = document.getElementById('btc-countdown');
+  const simBtn = document.getElementById('btc-simulate-paid-btn');
+  const receipt = document.getElementById('order-receipt');
+  const receiptDetail = document.getElementById('receipt-detail');
+
+  if (badge) {
+    badge.textContent = 'Pago BTC confirmado';
+    badge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold';
+  }
+  if (countdown) countdown.textContent = 'PAGADO';
+  simBtn?.classList.add('hidden');
+  if (receiptDetail) {
+    receiptDetail.textContent = `Pago Bitcoin (Sandbox) confirmado: ₿${activeBtcInvoice.amountBtc.toFixed(8)} (${formatSats(activeBtcInvoice.amountSats)}). La orden ${activeBtcOrderRef} ya aparece como PAGADO en /admin.`;
   }
   receipt?.classList.remove('hidden');
 });

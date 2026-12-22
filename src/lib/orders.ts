@@ -93,7 +93,7 @@ export function createOrderFromCheckout(
     reference,
     createdAt: iso,
     updatedAt: iso,
-    status: paymentMode === 'sandbox' ? 'paid' : 'pending_payment',
+    status: paymentMode === 'sandbox' && input.paymentMethod !== 'btc' ? 'paid' : 'pending_payment',
     paymentMethod: input.paymentMethod,
     paymentMode,
     region: input.region,
